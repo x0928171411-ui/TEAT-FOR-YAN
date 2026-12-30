@@ -166,7 +166,7 @@ a { color: var(--brand-hi); text-decoration: none; }
   cursor: pointer; transition: all .15s; white-space: nowrap;
 }
 .tool-btn:hover { border-color: var(--mint); color: var(--text); }
-.tool-btn.unlocked {
+.tool-btn.unlocked, .tool-btn.active {
   background: var(--brand-soft); border-color: var(--brand); color: var(--brand-hi);
 }
 .tool-btn svg { width: 14px; height: 14px; }
@@ -730,14 +730,17 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       <button class="nav-tab" data-tab="pitching" onclick="switchTab('pitching')"><i data-lucide="route"></i><span>投手軌跡</span></button>
       <button class="nav-tab" data-tab="athletic" onclick="switchTab('athletic')"><i data-lucide="zap"></i><span>體能 × 揮速</span></button>
       <button class="nav-tab" data-tab="sprint" onclick="switchTab('sprint')"><i data-lucide="timer"></i><span>30m 衝刺多表</span></button>
+      <button class="nav-tab" data-tab="mobility" onclick="switchTab('mobility')"><i data-lucide="shield-plus"></i><span>身體素質與防護</span></button>
       <button class="nav-tab" data-tab="swinglab" onclick="switchTab('swinglab')"><i data-lucide="video"></i><span>揮棒實驗室</span></button>
-      <button class="nav-tab" data-tab="roster" onclick="switchTab('roster')"><i data-lucide="users"></i><span>球員名冊</span></button>
     </nav>
 
     <div class="header-tools">
       <span id="syncStatus" class="sync-pill local-sandbox" title="本機隔離測試版：完全獨立於線上雲端與正式版快取">
         <span class="sync-dot"></span><span class="sync-text">本機隔離測試版</span>
       </span>
+      <button id="rosterNavBtn" class="tool-btn" data-tab="roster" onclick="switchTab('roster')" title="開啟全隊統一球員名冊">
+        <i data-lucide="users"></i><span class="btn-lbl">名冊</span>
+      </button>
       <button id="unitToggleBtn" class="tool-btn mono" onclick="toggleSpeedUnit()" title="切換速度顯示單位">km/h</button>
       <button id="themeToggleBtn" class="tool-btn" onclick="toggleTheme()" title="切換夜場／戶外日間防反光模式">
         <i data-lucide="sun"></i><span class="btn-lbl">日間</span>
@@ -1106,24 +1109,39 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
     </div>
   </section>
 
-  <!-- TAB 3: ATHLETIC x SWING SPEED -->
+  <!-- TAB 3: ATHLETIC x SWING SPEED & VBT BARBELL VELOCITY -->
   <section id="view-athletic" class="tab-view hidden">
     <div class="page-head">
       <div>
-        <div class="page-kicker">POWER-TO-SWING CORRELATION · CMJ / SJ / AJ</div>
-        <h1 class="page-title">體能爆發力與揮棒速度關聯儀表板</h1>
-        <p class="page-sub">追蹤下肢肌力（SJ）、牽張彈性（CMJ）、全身協同擺臂（AJ）與揮棒速度之轉換效率，找出每位打者的訓練突破口。</p>
+        <div class="page-kicker" id="athPageKicker">POWER-TO-SWING CORRELATION · CMJ / SJ / AJ &amp; VBT</div>
+        <h1 class="page-title" id="athPageTitle">體能爆發力與揮棒速度關聯儀表板</h1>
+        <p class="page-sub" id="athPageSub">追蹤下肢肌力（SJ）、牽張彈性（CMJ）、全身協同擺臂（AJ）與揮棒速度轉換效率，並整合 VBT 重訓槓鈴速度與疲勞監控。</p>
       </div>
       <div class="action-bar">
-        <button type="button" class="btn btn-primary" onclick="requireCoachAuth(() => openAthModal())"><i data-lucide="plus"></i> 新增體能/揮速</button>
-        <button type="button" class="btn btn-primary" onclick="triggerAthCsvImport('1軍')"><i data-lucide="file-up"></i> 匯入一軍 CSV</button>
-        <button type="button" class="btn btn-tier2" onclick="triggerAthCsvImport('2軍')"><i data-lucide="file-up"></i> 匯入二軍 CSV</button>
-        <input type="file" id="athCsvInput" accept=".csv" class="hidden" onchange="importAthCSV(event)">
-        <button type="button" class="btn" onclick="downloadAthTemplate()"><i data-lucide="file-spreadsheet"></i> CSV 範本</button>
-        <button type="button" class="btn" onclick="exportAthCSV()"><i data-lucide="download"></i> 匯出 CSV</button>
-        <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => loadDemoAthData())"><i data-lucide="sparkles"></i> 載入一二軍示範</button>
+        <div class="sub-nav" aria-label="體能子頁面切換">
+          <button id="athSubJumpBtn" type="button" class="active" onclick="setAthSubView('jump')">跳躍 × 揮速</button>
+          <button id="athSubVbtBtn" type="button" onclick="setAthSubView('vbt')">VBT 槓鈴速度</button>
+        </div>
+        <div id="athJumpActions" class="action-bar">
+          <button type="button" class="btn btn-primary" onclick="requireCoachAuth(() => openAthModal())"><i data-lucide="plus"></i> 新增體能/揮速</button>
+          <button type="button" class="btn btn-primary" onclick="triggerAthCsvImport('1軍')"><i data-lucide="file-up"></i> 匯入一軍 CSV</button>
+          <button type="button" class="btn btn-tier2" onclick="triggerAthCsvImport('2軍')"><i data-lucide="file-up"></i> 匯入二軍 CSV</button>
+          <input type="file" id="athCsvInput" accept=".csv" class="hidden" onchange="importAthCSV(event)">
+          <button type="button" class="btn" onclick="downloadAthTemplate()"><i data-lucide="file-spreadsheet"></i> CSV 範本</button>
+          <button type="button" class="btn" onclick="exportAthCSV()"><i data-lucide="download"></i> 匯出 CSV</button>
+          <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => loadDemoAthData())"><i data-lucide="sparkles"></i> 載入一二軍示範</button>
+        </div>
+        <div id="athVbtActions" class="action-bar hidden">
+          <input type="file" id="vbtXlsxInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importVbtXlsx(event)">
+          <button type="button" class="btn btn-primary" onclick="triggerVbtXlsxImport('1軍')"><i data-lucide="file-spreadsheet"></i> 匯入一軍 VBT</button>
+          <button type="button" class="btn btn-tier2" onclick="triggerVbtXlsxImport('2軍')"><i data-lucide="file-spreadsheet"></i> 匯入二軍 VBT</button>
+          <button type="button" class="btn" onclick="exportCleanVbtCSV()"><i data-lucide="download"></i> 匯出清洗 CSV</button>
+          <button type="button" class="btn btn-danger" onclick="clearVbtLocalData('ALL')"><i data-lucide="trash-2"></i> 清空 VBT 資料</button>
+        </div>
       </div>
     </div>
+
+    <div id="athJumpWorkspace">
 
     <div class="filter-strip">
       <div class="filter-group">
@@ -1290,6 +1308,212 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       <div id="athH2HGrid" class="h2h-grid"></div>
       <div id="athPromoGrid" class="promo-grid"></div>
     </div>
+    </div><!-- /#athJumpWorkspace -->
+
+    <div id="athVbtWorkspace" class="hidden">
+      <div class="dual-drop-grid">
+        <div id="vbtDropZone1" class="tier-drop t1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge tier1">一軍 · 重訓 VBT</span>
+              <strong style="font-size:14px;color:var(--text);">一軍槓鈴速度檔匯入區</strong>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-primary" onclick="triggerVbtXlsxImport('1軍')"><i data-lucide="file-spreadsheet"></i> 匯入一軍 (.xlsx)</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="clearVbtLocalData('1軍')">清空一軍</button>
+            </div>
+          </div>
+          <div id="vbtMeta1" style="font-size:12px;color:var(--muted);">直接拖曳 <code>exported_data_team_*.xlsx</code> 至此匯入，自動讀取 <code>Velocity</code> 工作表、排除 <code>Test</code> 測試帳號並標記一軍。</div>
+          <div id="vbtPills1" class="sheet-pill-row"></div>
+        </div>
+
+        <div id="vbtDropZone2" class="tier-drop t2">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge tier2">二軍 · 重訓 VBT</span>
+              <strong style="font-size:14px;color:var(--text);">二軍槓鈴速度檔匯入區</strong>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-tier2" onclick="triggerVbtXlsxImport('2軍')"><i data-lucide="file-spreadsheet"></i> 匯入二軍 (.xlsx)</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="clearVbtLocalData('2軍')">清空二軍</button>
+            </div>
+          </div>
+          <div id="vbtMeta2" style="font-size:12px;color:var(--muted);">拖曳二軍槓鈴速度 Excel 至此匯入，即可與一軍進行同框配重與疲勞對照分析。</div>
+          <div id="vbtPills2" class="sheet-pill-row"></div>
+        </div>
+      </div>
+
+      <div class="filter-strip">
+        <div class="filter-group">
+          <span style="font-size:12px;font-weight:800;color:var(--muted);">檢視範圍：</span>
+          <div class="tier-seg" id="vbtTierSeg">
+            <button type="button" data-vbt-tier="ALL" class="active all" onclick="setVbtTierView('ALL')">一＋二軍同框</button>
+            <button type="button" data-vbt-tier="1軍" onclick="setVbtTierView('1軍')">僅看一軍</button>
+            <button type="button" data-vbt-tier="2軍" onclick="setVbtTierView('2軍')">僅看二軍</button>
+          </div>
+          <label class="filter-item">動作
+            <select id="vbtExFilter" class="field" onchange="renderVbtDashboard()">
+              <option value="ALL">全部動作</option>
+            </select>
+          </label>
+          <label class="filter-item">負重
+            <select id="vbtLoadFilter" class="field" onchange="renderVbtDashboard()">
+              <option value="ALL">全部負重</option>
+            </select>
+          </label>
+          <label class="filter-item">日期
+            <select id="vbtDateFilter" class="field" onchange="renderVbtDashboard()">
+              <option value="ALL">全部日期</option>
+            </select>
+          </label>
+          <label class="filter-item">高亮球員
+            <select id="vbtHighlightSel" class="field" onchange="renderVbtDashboard()">
+              <option value="">不特別標示</option>
+            </select>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer;padding:5px 10px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);">
+            <input type="checkbox" id="vbtAutoCleanChk" checked onchange="renderVbtDashboard()" style="accent-color:var(--brand);">
+            <span>自動排除 Test 帳號與誤觸</span>
+          </label>
+        </div>
+        <span id="vbtTierCountBadge" class="badge mint">一軍 0 人 · 二軍 0 人</span>
+      </div>
+
+      <div id="vbtQualityBanner" class="panel panel-tight hidden" style="margin-bottom:16px;border-color:rgba(251,191,36,0.45);background:linear-gradient(90deg, rgba(251,191,36,0.08), var(--surface));"></div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell accent-brand">
+          <div class="kpi-lbl">受測球員 / 有效次數</div>
+          <div id="vbtKpiCount" class="kpi-val">--</div>
+          <div id="vbtKpiSub" class="kpi-sub">等待匯入 VBT 檔案</div>
+        </div>
+        <div class="kpi-cell accent-good">
+          <div class="kpi-lbl">平均均速 / 最佳均速</div>
+          <div id="vbtKpiVel" class="kpi-val">--</div>
+          <div id="vbtKpiVelSub" class="kpi-sub">單位 m/s · 速度領跑者</div>
+        </div>
+        <div class="kpi-cell accent-mint">
+          <div class="kpi-lbl">平均功率 / 最高均功率</div>
+          <div id="vbtKpiPow" class="kpi-val">--</div>
+          <div id="vbtKpiPowSub" class="kpi-sub">單位 Watt (W)</div>
+        </div>
+        <div class="kpi-cell accent-warn">
+          <div class="kpi-lbl">平均組內速度流失</div>
+          <div id="vbtKpiVl" class="kpi-val">--</div>
+          <div id="vbtKpiVlSub" class="kpi-sub">組內速降 &gt;20% 過載觀察</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-lbl">平均行程 ROM / 縮水</div>
+          <div id="vbtKpiRom" class="kpi-val">--</div>
+          <div id="vbtKpiRomSub" class="kpi-sub">全程標準參考 38–47 cm</div>
+        </div>
+        <div class="kpi-cell accent-brand">
+          <div class="kpi-lbl">疑觸胸反彈次數</div>
+          <div id="vbtKpiBounce" class="kpi-val">--</div>
+          <div id="vbtKpiBounceSub" class="kpi-sub">TPV ≤ 0.12s 借力提醒</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title"><i data-lucide="gauge"></i> VBT 負荷速度 (m/s) × 組內速度流失 (%) 疲勞監控圖</h2>
+            <p class="panel-note">X 軸越右代表該重量越輕鬆；Y 軸越低代表抗疲勞越佳。紅虛線為 <b>20% 爆發力速降門檻</b>，超過此線代表負荷偏重或神經疲勞累積。</p>
+          </div>
+          <div class="filter-group">
+            <label class="filter-item">點位分色
+              <select id="vbtColorMode" class="field" style="padding:5px 9px;font-size:12px;" onchange="renderVbtDashboard()">
+                <option value="zone">依負荷區間分色</option>
+                <option value="tier">依一軍/二軍分色（橘● vs 藍◆）</option>
+              </select>
+            </label>
+            <span id="vbtQuadBadge" class="badge brand">n = 0</span>
+          </div>
+        </div>
+        <div id="vbtQuadPlot" style="width:100%;height:440px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+        <div id="vbtZoneGrid" class="grid-4" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title"><i data-lucide="bar-chart-2"></i> 球員槓鈴速度與輸出排行</h3>
+              <p class="panel-note">橘柱＝一軍、藍柱＝二軍，虛線對照 0.45 m/s（高負荷下限）與 0.60 m/s（輕鬆爆發門檻）。</p>
+            </div>
+            <select id="vbtRankMetric" class="field" style="padding:5px 9px;font-size:12px;" onchange="renderVbtDashboard()">
+              <option value="meanAvgVel">平均均速 (m/s)</option>
+              <option value="bestAvgVel">最佳均速 (m/s)</option>
+              <option value="meanPower">平均功率 (W)</option>
+              <option value="meanVL">組內速降 (%)</option>
+            </select>
+          </div>
+          <div id="vbtRankPlot" style="width:100%;height:410px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title"><i data-lucide="activity"></i> 個人逐組 × 逐下速度衰減與行程 (ROM) 診斷</h3>
+              <p class="panel-note">左軸為每下均速（m/s）、右軸虛線為槓鈴行程（cm），快速抓出後段疲勞掉速或半程代償。</p>
+            </div>
+            <select id="vbtDetailPlayerSel" class="field" style="padding:5px 9px;font-size:12px;min-width:130px;" onchange="renderVbtPlayerDetail()"></select>
+          </div>
+          <div id="vbtSetTrendPlot" style="width:100%;height:370px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+          <div id="vbtDetailNote" style="margin-top:8px;font-size:12px;color:var(--text-2);"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><i data-lucide="clipboard-check"></i> 球員 VBT 負荷區間與個人配重建議總表</h3>
+            <p class="panel-note">點擊球員姓名檢視個人簡報；系統依實測均速、組內速降與 ROM 自動提供下週期配重微調與動作提醒。</p>
+          </div>
+          <span id="vbtSummaryCountBadge" class="badge mint">共 0 位球員</span>
+        </div>
+        <div class="tbl-wrap" style="max-height:460px;overflow-y:auto;">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>層級</th><th>球員</th><th>動作 / 負重</th><th>組×次</th><th>最佳均速</th><th>平均均速</th>
+                <th>最高峰速</th><th>平均功率</th><th>組內速降</th><th>行程 ROM</th><th>反彈次數</th><th>負荷區間</th><th>配重與動作修正建議</th>
+              </tr>
+            </thead>
+            <tbody id="vbtSummaryTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><i data-lucide="list-checks"></i> 逐下 VBT 原始與品質標記明細</h3>
+            <p class="panel-note">完整呈現每一組每一下的速度、功率、行程、達峰速時間（TPV）與品質檢查結果。</p>
+          </div>
+          <div class="filter-group">
+            <input type="search" id="vbtLogSearch" class="field" placeholder="搜尋球員姓名..." oninput="renderVbtLogTable()" style="width:165px;">
+            <select id="vbtLogFlagFilter" class="field" onchange="renderVbtLogTable()">
+              <option value="ALL">全部次數</option>
+              <option value="FLAG">僅看品質提醒（縮水/反彈/誤觸）</option>
+              <option value="OK">僅看標準動作</option>
+            </select>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:400px;overflow-y:auto;">
+          <table class="data-tbl mono">
+            <thead>
+              <tr>
+                <th>層級</th><th>球員</th><th>時間</th><th>動作 / 負重</th><th>組-下</th>
+                <th>均速 (m/s)</th><th>峰速 (m/s)</th><th>均功率 (W)</th><th>峰功率 (W)</th>
+                <th>行程 (cm)</th><th>耗時 (s)</th><th>TPV (s)</th><th>品質檢查</th>
+              </tr>
+            </thead>
+            <tbody id="vbtLogTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /#athVbtWorkspace -->
   </section>
 
   <!-- TAB 3.5: 30m SPRINT & MULTI-SHEET XLSX ANALYZER -->
@@ -1471,7 +1695,10 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
           <h3 class="panel-title"><i data-lucide="layers"></i> 同檔偵測之其他運科工作表（Jump / Force / Velocity）</h3>
           <p class="panel-note">系統自動偵測到非空白工作表，可直接檢視摘要或同步跳躍資料至本機體能模組（自動帶入一/二軍層級）。</p>
         </div>
-        <button type="button" id="spSyncJumpBtn" class="btn btn-sm btn-mint hidden" onclick="syncParsedJumpsToAthletic()"><i data-lucide="arrow-right-circle"></i> 同步跳躍至體能模組</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="spSyncJumpBtn" class="btn btn-sm btn-mint hidden" onclick="syncParsedJumpsToAthletic()"><i data-lucide="arrow-right-circle"></i> 同步跳躍至體能模組</button>
+          <button type="button" id="spSyncVbtBtn" class="btn btn-sm btn-primary hidden" onclick="syncParsedVelocityToVbt()"><i data-lucide="gauge"></i> 同步 VBT 槓鈴速度</button>
+        </div>
       </div>
       <div id="sprintExtraSheetsBody"></div>
     </div>
@@ -1546,6 +1773,226 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       </div>
       <div id="sprintH2HGrid" class="h2h-grid"></div>
       <div id="sprintPromoGrid" class="promo-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3.8: MOBILITY, SHOULDER ROM & BODY COMPOSITION -->
+  <section id="view-mobility" class="tab-view hidden">
+    <div class="page-head">
+      <div>
+        <div class="page-kicker">SHOULDER ROM &amp; BODY COMPOSITION · ARM CARE &amp; PROTECTION</div>
+        <h1 class="page-title">身體素質與防護中心（肩內外旋 × 體組）</h1>
+        <p class="page-sub">整合投擲手肩外旋（ER）、肩內旋（IR）、總活動度（TROM）與體重體脂追蹤。協助教練區分「受限待開展」與「過鬆需穩定」選手，並預留非投擲手對比欄位供傷病防護篩檢。</p>
+      </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" onclick="triggerMobilityXlsxImport()"><i data-lucide="file-spreadsheet"></i> 匯入活動度/體組 (.xlsx)</button>
+        <input type="file" id="mobXlsxInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importMobilityXlsx(event)">
+        <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => openRomModal())"><i data-lucide="plus"></i> 手動登錄活動度</button>
+        <button type="button" class="btn" onclick="downloadMobilityTemplateXlsx()"><i data-lucide="file-down"></i> 標準範本 (.xlsx)</button>
+        <button type="button" class="btn" onclick="exportMobilityCSV()"><i data-lucide="download"></i> 匯出 CSV</button>
+        <button type="button" class="btn btn-danger" onclick="clearMobilityLocalData('ALL')"><i data-lucide="trash-2"></i> 清空本頁資料</button>
+      </div>
+    </div>
+
+    <div id="mobDropZone" class="sprint-dropzone" style="border-top:3px solid var(--mint);">
+      <div style="flex:1;min-width:260px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge mint">多工作表自動辨識</span>
+          <strong style="font-size:14.5px;color:var(--text);">直接拖曳 <code>肩內外旋.xlsx</code> 至此匯入</strong>
+        </div>
+        <div id="mobImportMeta" style="font-size:12px;color:var(--muted);margin-top:4px;">支援自動辨識 <code>活动度 -1</code>（一軍）、<code>活动度-2</code>（二軍）與 <code>体重体脂</code> 工作表，並自動解析表頭測驗日期、設備與選填之非投擲手（對側）角度。</div>
+        <div id="mobSheetPills" class="sheet-pill-row"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="triggerMobilityXlsxImport()"><i data-lucide="folder-open"></i> 選擇檔案 (.xlsx)</button>
+      </div>
+    </div>
+
+    <div class="filter-strip">
+      <div class="filter-group">
+        <span style="font-size:12px;font-weight:800;color:var(--muted);">檢視範圍：</span>
+        <div class="tier-seg" id="mobTierSeg">
+          <button type="button" data-mob-tier="ALL" class="active all" onclick="setMobTierView('ALL')">一＋二軍同框對照</button>
+          <button type="button" data-mob-tier="1軍" onclick="setMobTierView('1軍')">僅看一軍</button>
+          <button type="button" data-mob-tier="2軍" onclick="setMobTierView('2軍')">僅看二軍</button>
+        </div>
+        <label class="filter-item">定位
+          <select id="mobRoleFilter" class="field" onchange="renderMobilityDashboard()">
+            <option value="ALL">全部球員</option>
+            <option value="投手">僅看投手 (含二刀流)</option>
+            <option value="野手">僅看野手</option>
+          </select>
+        </label>
+        <label class="filter-item">日期
+          <select id="mobDateFilter" class="field" onchange="renderMobilityDashboard()">
+            <option value="ALL">全部日期</option>
+          </select>
+        </label>
+        <label class="filter-item">高亮球員
+          <select id="mobHighlightSel" class="field" onchange="renderMobilityDashboard()">
+            <option value="">不特別標示</option>
+          </select>
+        </label>
+      </div>
+      <span id="mobTierCountBadge" class="badge mint">一軍 0 人 · 二軍 0 人</span>
+    </div>
+
+    <div id="mobQualityBanner" class="panel panel-tight hidden" style="margin-bottom:16px;border-color:rgba(251,191,36,0.45);background:linear-gradient(90deg, rgba(251,191,36,0.08), var(--surface));"></div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell accent-brand">
+        <div class="kpi-lbl">受測球員 / 有效紀錄</div>
+        <div id="mobKpiCount" class="kpi-val">--</div>
+        <div id="mobKpiSub" class="kpi-sub">等待匯入活動度檔</div>
+      </div>
+      <div class="kpi-cell accent-mint">
+        <div class="kpi-lbl">平均肩外旋 ER (°)</div>
+        <div id="mobKpiEr" class="kpi-val">--</div>
+        <div id="mobKpiErSub" class="kpi-sub">投擲門票參考 115°–135°</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-lbl">平均肩內旋 IR (°)</div>
+        <div id="mobKpiIr" class="kpi-val">--</div>
+        <div id="mobKpiIrSub" class="kpi-sub">靜態固定參考 65°–90°</div>
+      </div>
+      <div class="kpi-cell accent-good">
+        <div class="kpi-lbl">平均總活動度 TROM</div>
+        <div id="mobKpiTrom" class="kpi-val">--</div>
+        <div id="mobKpiTromSub" class="kpi-sub">ER + IR · 安全目標 175°–195°</div>
+      </div>
+      <div class="kpi-cell accent-warn">
+        <div class="kpi-lbl">優先開展 / 放鬆關注</div>
+        <div id="mobKpiFocus" class="kpi-val">--</div>
+        <div id="mobKpiFocusSub" class="kpi-sub">ER&lt;95° 或 IR&lt;70° 或 TROM&lt;165°</div>
+      </div>
+      <div class="kpi-cell accent-mint">
+        <div class="kpi-lbl">體重體脂紀錄 / 均體脂</div>
+        <div id="mobKpiBc" class="kpi-val">--</div>
+        <div id="mobKpiBcSub" class="kpi-sub">平均體重 / 肌肉重量</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><i data-lucide="compass"></i> 肩外旋 (ER) × 肩內旋 (IR) 活動度防護四象限圖</h2>
+          <p class="panel-note">綠框為棒球靜態活動度參考區；斜虛線為總活動度 TROM（165° 下限 ／ 235° 過鬆或疑代償參考線）。同框模式：<b>橘圓點 (●)＝一軍</b>、<b>藍鑽石 (◆)＝二軍</b>。</p>
+        </div>
+        <div class="filter-group">
+          <label class="filter-item">點位分色
+            <select id="mobColorMode" class="field" style="padding:5px 9px;font-size:12px;" onchange="renderMobilityDashboard()">
+              <option value="tier">依一軍/二軍分色（橘● vs 藍◆）</option>
+              <option value="group">依防護分群分色</option>
+            </select>
+          </label>
+          <span id="mobScatterBadge" class="badge brand">n = 0</span>
+        </div>
+      </div>
+      <div id="mobScatterPlot" style="width:100%;height:460px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+      <div id="mobGroupGrid" class="grid-4" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><i data-lucide="bar-chart-horizontal"></i> 肩總活動度 (TROM = 外旋 + 內旋) 堆疊排行</h3>
+            <p class="panel-note">前段深色為肩外旋（ER）、後段淺色為肩內旋（IR），對照 175° 經典下限與 235° 複測參考線。</p>
+          </div>
+          <select id="mobBarSort" class="field" style="padding:5px 9px;font-size:12px;" onchange="renderMobilityDashboard()">
+            <option value="er_asc">依肩外旋：由緊到鬆</option>
+            <option value="er_desc">依肩外旋：由鬆到緊</option>
+            <option value="trom_asc">依總活動度：由緊到鬆</option>
+            <option value="trom_desc">依總活動度：由鬆到緊</option>
+          </select>
+        </div>
+        <div id="mobTromBarPlot" style="width:100%;height:460px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><i data-lucide="activity"></i> 投手專屬交叉觀察：肩外旋 ER × 速球均速</h3>
+            <p class="panel-note">自動串聯「投手軌跡」Rapsodo 數據，觀察靜態外旋角度與實際速球均速的關聯（僅供技術與防護參考）。</p>
+          </div>
+          <span id="mobPitchCorrBadge" class="badge mint">等待投球數據</span>
+        </div>
+        <div id="mobPitchCorrPlot" style="width:100%;height:410px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+        <div id="mobPitchCorrNote" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title"><i data-lucide="scale"></i> 體重、體脂率與肌肉重量追蹤</h3>
+          <p class="panel-note">自動讀取 <code>体重体脂</code> 工作表，支援一鍵將最新身高與體重同步至全隊球員名冊。</p>
+        </div>
+        <div class="action-bar">
+          <button type="button" class="btn btn-sm btn-mint" onclick="requireCoachAuth(() => openBcModal())"><i data-lucide="plus"></i> 新增體組</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="syncBodyCompToRoster()"><i data-lucide="refresh-cw"></i> 同步身高/體重至名冊</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="clearMobilityLocalData('BC')">清空體組</button>
+        </div>
+      </div>
+      <div class="mini-tiles" id="mobBcTiles"></div>
+      <div class="grid-2" style="align-items:start;">
+        <div id="mobBodyCompPlot" style="width:100%;height:320px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+        <div class="tbl-wrap" style="max-height:320px;overflow-y:auto;">
+          <table class="data-tbl mono">
+            <thead>
+              <tr>
+                <th>日期</th><th>層級</th><th>球員</th><th>體重 (kg)</th><th>體脂 (%)</th>
+                <th>肌肉量 (kg)</th><th>水分 (%)</th><th>身高 (cm)</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="mobBodyCompTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title"><i data-lucide="clipboard-check"></i> 球員肩關節活動度與防護建議總表</h3>
+          <p class="panel-note">點擊球員姓名可檢視個人全能簡報；點擊右側「編輯」可補登非投擲手（對側）角度，自動啟動雙側 TROM 落差（&gt;5°）防護篩檢。</p>
+        </div>
+        <div class="filter-group">
+          <input type="search" id="mobTableSearch" class="field" placeholder="搜尋球員姓名..." oninput="renderMobilityTable()" style="width:165px;">
+          <select id="mobStatusFilter" class="field" onchange="renderMobilityTable()">
+            <option value="ALL">全部防護分群</option>
+            <option value="er_low">外旋受限 (&lt;95°)</option>
+            <option value="ir_low">內旋偏緊 (&lt;70°)</option>
+            <option value="inverted">內旋大於外旋 (ER&lt;IR)</option>
+            <option value="hyper">超高活動度 / 需複測</option>
+            <option value="balanced">理想平衡區間</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="max-height:480px;overflow-y:auto;">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>層級</th><th>球員</th><th>日期</th><th>肩外旋 ER</th><th>肩內旋 IR</th>
+              <th>總活動度 TROM</th><th>對側 ER / IR</th><th>雙側 TROM 差</th><th>防護分群</th><th>教練與防護建議</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="mobRomTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COACH HEAD-TO-HEAD & ARM CARE SUGGESTIONS (BOTTOM) -->
+    <div id="mobTierComparePanel" class="panel hidden" style="margin-top:16px;border-color:var(--border-strong);">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><i data-lucide="clipboard-list"></i> 教練參考：一軍 vs 二軍 活動度對照與個人防護重點</h2>
+          <p class="panel-note">客觀比較兩組靜態肩關節活動度分佈並列出優先伸展或穩定度強化名單。若兩組均值差距過大，建議優先核對測量 SOP 與肩胛骨固定方式。</p>
+        </div>
+        <span class="badge mint">運動科學防護參考</span>
+      </div>
+      <div id="mobH2HGrid" class="h2h-grid"></div>
+      <div id="mobAdviceGrid" class="promo-grid"></div>
     </div>
   </section>
 
@@ -1781,8 +2228,8 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
     <button class="m-tab" data-tab="pitching" onclick="switchTab('pitching')"><i data-lucide="route"></i><span>投手</span></button>
     <button class="m-tab" data-tab="athletic" onclick="switchTab('athletic')"><i data-lucide="zap"></i><span>體能</span></button>
     <button class="m-tab" data-tab="sprint" onclick="switchTab('sprint')"><i data-lucide="timer"></i><span>衝刺</span></button>
+    <button class="m-tab" data-tab="mobility" onclick="switchTab('mobility')"><i data-lucide="shield-plus"></i><span>防護</span></button>
     <button class="m-tab" data-tab="swinglab" onclick="switchTab('swinglab')"><i data-lucide="video"></i><span>揮棒</span></button>
-    <button class="m-tab" data-tab="roster" onclick="switchTab('roster')"><i data-lucide="users"></i><span>名冊</span></button>
   </div>
 </nav>
 
@@ -2043,6 +2490,130 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
   </div>
 </div>
 
+<!-- MODAL 5: SHOULDER ROM ENTRY -->
+<div id="romModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="romModalTitle"><i data-lucide="shield-plus" style="color:var(--mint);width:17px;height:17px;"></i> 登錄肩關節內外旋角度</h3>
+      <button type="button" class="btn btn-sm" onclick="closeRomModal()">✕</button>
+    </div>
+    <form onsubmit="saveRomRecord(event)">
+      <div class="modal-body">
+        <input type="hidden" id="romEditId">
+        <div class="form-grid-3">
+          <div>
+            <label class="f-lbl">球員姓名 *</label>
+            <input type="text" id="romNameInput" list="teamPlayerDatalist" required class="field f-input" placeholder="輸入球員姓名" oninput="syncRomModalTierFromName(this.value)">
+          </div>
+          <div>
+            <label class="f-lbl">所屬層級 *</label>
+            <select id="romTierInput" class="field f-input">
+              <option value="1軍">一軍</option>
+              <option value="2軍">二軍</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-lbl">測量日期 *</label>
+            <input type="date" id="romDateInput" required class="field f-input">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="f-lbl">投擲手 · 肩外旋 ER (°) *</label>
+            <input type="number" step="0.5" id="romErInput" required class="field f-input mono" placeholder="120" oninput="updateRomModalPreview()">
+          </div>
+          <div>
+            <label class="f-lbl">投擲手 · 肩內旋 IR (°) *</label>
+            <input type="number" step="0.5" id="romIrInput" required class="field f-input mono" placeholder="75" oninput="updateRomModalPreview()">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="f-lbl">非投擲手 · 外旋 (° 選填)</label>
+            <input type="number" step="0.5" id="romOppErInput" class="field f-input mono" placeholder="未來對側篩檢用" oninput="updateRomModalPreview()">
+          </div>
+          <div>
+            <label class="f-lbl">非投擲手 · 內旋 (° 選填)</label>
+            <input type="number" step="0.5" id="romOppIrInput" class="field f-input mono" placeholder="未來對側篩檢用" oninput="updateRomModalPreview()">
+          </div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;">
+          <span>投擲手總活動度 TROM：<b id="prevRomTrom" class="mono">--</b></span>
+          <span>雙側 TROM 差：<b id="prevRomDiff" class="mono">--</b></span>
+        </div>
+        <div>
+          <label class="f-lbl">施測備註 / 測量姿勢</label>
+          <input type="text" id="romNotesInput" class="field f-input" placeholder="例如：仰躺肩胛固定 · point-go 複測">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" onclick="closeRomModal()">取消</button>
+        <button type="submit" class="btn btn-sm btn-primary">儲存紀錄</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 6: BODY COMPOSITION ENTRY -->
+<div id="bcModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="bcModalTitle"><i data-lucide="scale" style="color:var(--brand-hi);width:17px;height:17px;"></i> 登錄體重與體脂紀錄</h3>
+      <button type="button" class="btn btn-sm" onclick="closeBcModal()">✕</button>
+    </div>
+    <form onsubmit="saveBcRecord(event)">
+      <div class="modal-body">
+        <input type="hidden" id="bcEditId">
+        <div class="form-grid-3">
+          <div>
+            <label class="f-lbl">球員姓名 *</label>
+            <input type="text" id="bcNameInput" list="teamPlayerDatalist" required class="field f-input" placeholder="輸入球員姓名">
+          </div>
+          <div>
+            <label class="f-lbl">所屬層級 *</label>
+            <select id="bcTierInput" class="field f-input">
+              <option value="1軍">一軍</option>
+              <option value="2軍">二軍</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-lbl">測量日期 *</label>
+            <input type="date" id="bcDateInput" required class="field f-input">
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="f-lbl">體重 (kg) *</label>
+            <input type="number" step="0.1" id="bcWeightInput" required class="field f-input mono" placeholder="80.0">
+          </div>
+          <div>
+            <label class="f-lbl">體脂率 (% 選填)</label>
+            <input type="number" step="0.1" id="bcFatInput" class="field f-input mono" placeholder="15.5">
+          </div>
+          <div>
+            <label class="f-lbl">肌肉重量 (kg 選填)</label>
+            <input type="number" step="0.1" id="bcMuscleInput" class="field f-input mono" placeholder="55.0">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="f-lbl">水分含量 (% 選填)</label>
+            <input type="number" step="0.1" id="bcWaterInput" class="field f-input mono" placeholder="65.5">
+          </div>
+          <div>
+            <label class="f-lbl">身高 (cm 選填)</label>
+            <input type="number" step="0.1" id="bcHeightInput" class="field f-input mono" placeholder="180.0">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" onclick="closeBcModal()">取消</button>
+        <button type="submit" class="btn btn-sm btn-primary">儲存體組</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="appToast" class="toast hide"></div>
 
 <!-- ===== LOCAL ISOLATED SANDBOX MODE (FIREBASE DISABLED TO PROTECT PRODUCTION DATA) ===== -->
@@ -2073,10 +2644,16 @@ window.athRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'ath_records') |
 window.swingSummaries = JSON.parse(localStorage.getItem(LS_PREFIX + 'swing_summaries') || '{}');
 window.sprintRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'sprint_records') || '[]');
 window.multiSheetMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'multi_meta') || 'null');
+window.romRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'rom_records') || '[]');
+window.bodyCompRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'bodycomp_records') || '[]');
+window.mobilityMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'mobility_meta') || 'null');
+window.vbtRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_records') || '[]');
+window.vbtMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_meta') || 'null');
 
 window.appState = {
   activeTab: localStorage.getItem(LS_PREFIX + 'tab') || 'sprint',
   pitchSubView: localStorage.getItem(LS_PREFIX + 'pitch_view') === 'compare' ? 'compare' : 'player',
+  athSubView: localStorage.getItem(LS_PREFIX + 'ath_view') === 'vbt' ? 'vbt' : 'jump',
   speedUnit: localStorage.getItem(LS_PREFIX + 'unit') || 'kmh',
   theme: localStorage.getItem(LS_PREFIX + 'theme') || 'dark',
   coachUnlocked: true, // 本機隔離測試版預設解鎖方便直接匯入測試
@@ -2085,6 +2662,9 @@ window.appState = {
   briefingTierFilter: 'ALL',
   sprintTierView: 'ALL',
   athTierView: 'ALL',
+  mobTierView: 'ALL',
+  vbtTierView: 'ALL',
+  vbtImportTier: '1軍',
   sprintImportTier: '1軍',
   athImportTier: '1軍',
   pitchImportTier: '1軍'
@@ -2289,7 +2869,12 @@ function persistCloud(key, value) {
     athRecords: 'ath_records',
     swingSummaries: 'swing_summaries',
     sprintRecords: 'sprint_records',
-    multiSheetMeta: 'multi_meta'
+    multiSheetMeta: 'multi_meta',
+    romRecords: 'rom_records',
+    bodyCompRecords: 'bodycomp_records',
+    mobilityMeta: 'mobility_meta',
+    vbtRecords: 'vbt_records',
+    vbtMeta: 'vbt_meta'
   };
   if (keyMap[key]) {
     try { localStorage.setItem(LS_PREFIX + keyMap[key], JSON.stringify(value)); }
@@ -2299,8 +2884,10 @@ function persistCloud(key, value) {
 
 function clearAllLocalSandboxData() {
   if (!confirm('確定要清空本機隔離測試空間的所有資料嗎？\n（僅影響此測試檔，絕不影響正式版與 Firebase 雲端）')) return;
-  ['pitch_records','pitch_athletes','team_players','ath_records','swing_summaries','sprint_records','multi_meta'].forEach(k => localStorage.removeItem(LS_PREFIX + k));
+  ['pitch_records','pitch_athletes','team_players','ath_records','swing_summaries','sprint_records','multi_meta','rom_records','bodycomp_records','mobility_meta','vbt_records','vbt_meta'].forEach(k => localStorage.removeItem(LS_PREFIX + k));
   window.records = []; window.athletes = {}; window.teamPlayers = {}; window.athRecords = []; window.swingSummaries = {}; window.sprintRecords = []; window.multiSheetMeta = null;
+  window.romRecords = []; window.bodyCompRecords = []; window.mobilityMeta = null;
+  window.vbtRecords = []; window.vbtMeta = null;
   refreshCurrentTab();
   showToast('已清空本機測試空間');
 }
@@ -2337,6 +2924,15 @@ function getAllUnifiedPlayers() {
   (window.records || []).forEach(r => { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); });
   (window.athRecords || []).forEach(r => { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); });
   (window.sprintRecords || []).forEach(r => { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); });
+  (window.romRecords || []).forEach(r => { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); });
+  (window.vbtRecords || []).forEach(r => { if (r && !r.isTest) { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); } });
+  (window.bodyCompRecords || []).forEach(r => {
+    const obj = ensure(r.name);
+    if (!obj) return;
+    if (r.tier) obj.tier = normalizeTier(r.tier);
+    if (r.height && !obj.height) obj.height = r.height;
+    if (r.weight && !obj.weight) obj.weight = r.weight;
+  });
   Object.entries(window.teamPlayers || {}).forEach(([name, p]) => {
     const obj = ensure(name);
     if (!obj) return;
@@ -2358,7 +2954,7 @@ function syncSharedPlayerSelectors() {
 }
 
 function switchTab(tab) {
-  const valid = ['briefing', 'pitching', 'athletic', 'sprint', 'swinglab', 'roster'];
+  const valid = ['briefing', 'pitching', 'athletic', 'sprint', 'mobility', 'swinglab', 'roster'];
   const next = valid.includes(tab) ? tab : 'briefing';
   window.appState.activeTab = next;
   localStorage.setItem(LS_PREFIX + 'tab', next);
@@ -2367,7 +2963,7 @@ function switchTab(tab) {
   const target = document.getElementById('view-' + next);
   if (target) target.classList.remove('hidden');
 
-  document.querySelectorAll('.nav-tab, .m-tab').forEach(btn => {
+  document.querySelectorAll('.nav-tab, .m-tab, #rosterNavBtn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === next);
   });
 
@@ -2384,11 +2980,13 @@ function refreshCurrentTab() {
     updateDropdowns();
     setAppView(window.appState.pitchSubView);
   } else if (t === 'athletic') {
-    renderAthleticDashboard();
-    requestAnimationFrame(resizeAthleticPlots);
+    setAthSubView(window.appState.athSubView || 'jump', false);
   } else if (t === 'sprint') {
     renderSprintDashboard();
     requestAnimationFrame(resizeSprintPlots);
+  } else if (t === 'mobility') {
+    renderMobilityDashboard();
+    requestAnimationFrame(resizeMobilityPlots);
   } else if (t === 'swinglab') {
     if (window.swingLabResize) requestAnimationFrame(window.swingLabResize);
   } else if (t === 'roster') {
@@ -4173,6 +4771,15 @@ function renderBriefing() {
       <span class="badge mint">${escHtml(profile.role || '球員')}${profile.pos ? ' · ' + escHtml(profile.pos) : ''}</span>
       <span class="badge">${profile.hand === 'L' ? '左投' : '右投'} / ${profile.bats === 'L' ? '左打' : profile.bats === 'S' ? '左右打' : '右打'}</span>
       ${(profile.height || profile.weight) ? `<span class="badge">${profile.height || '--'}cm / ${profile.weight || '--'}kg</span>` : ''}
+      ${(() => {
+        const myBc = typeof getLatestBodyCompMap === 'function' ? getLatestBodyCompMap().get(active) : null;
+        if (!myBc) return '';
+        const parts = [];
+        if (myBc.weight != null) parts.push(`${myBc.weight.toFixed(1)}kg`);
+        if (myBc.bodyFat != null) parts.push(`體脂 ${myBc.bodyFat.toFixed(1)}%`);
+        if (myBc.muscle != null) parts.push(`肌重 ${myBc.muscle.toFixed(1)}kg`);
+        return parts.length ? `<span class="badge good">${parts.join(' · ')}</span>` : '';
+      })()}
     `;
   }
   if (quickBox) {
@@ -4243,7 +4850,26 @@ function renderBriefing() {
       { label: '10–30m 後段極速', sub: '後段最高速 (km/h)', val: mySprint.maxV20 != null ? mySprint.maxV20.toFixed(2) + ' km/h' : '--', pr: percentileRank(mySprint.maxV20, sprintSummaries.map(x => x.maxV20)) }
     );
   }
-  document.getElementById('briefingPrCount').textContent = `體能 ${latestAthList.length} 人 · 衝刺 ${sprintSummaries.length} 人 · 投手 ${allPitchSummaries.length} 人`;
+  // Integrate Shoulder ROM percentiles
+  const romLatestList = typeof getLatestRomSummaries === 'function' ? getLatestRomSummaries('ALL', 'ALL', 'ALL') : [];
+  const myRom = romLatestList.find(r => r.name === active);
+  if (myRom) {
+    prRows.push(
+      { label: '肩外旋 ER', sub: '投擲手靜態外旋 (參考 115°–135°)', val: myRom.er != null ? myRom.er.toFixed(0) + '°' : '--', pr: percentileRank(myRom.er, romLatestList.map(x => x.er)) },
+      { label: '肩內旋 IR', sub: '投擲手靜態內旋 (參考 65°–90°)', val: myRom.ir != null ? myRom.ir.toFixed(0) + '°' : '--', pr: percentileRank(myRom.ir, romLatestList.map(x => x.ir)) },
+      { label: '肩總活動度 TROM', sub: 'ER + IR (安全目標 175°–195°)', val: myRom.trom != null ? myRom.trom.toFixed(0) + '°' : '--', pr: percentileRank(myRom.trom, romLatestList.map(x => x.trom)) }
+    );
+  }
+  // Integrate VBT Barbell Velocity percentiles
+  const vbtLatestList = typeof getVbtAthleteSummaries === 'function' ? getVbtAthleteSummaries('ALL', 'ALL', 'ALL', 'ALL', true) : [];
+  const myVbt = vbtLatestList.find(v => v.name === active);
+  if (myVbt) {
+    prRows.push(
+      { label: `VBT ${myVbt.exercise} 均速`, sub: `${myVbt.load}kg (${myVbt.repsCount}下) · 越高越輕鬆`, val: myVbt.meanAvgVel != null ? myVbt.meanAvgVel.toFixed(2) + ' m/s' : '--', pr: percentileRank(myVbt.meanAvgVel, vbtLatestList.map(x => x.meanAvgVel)) },
+      { label: `VBT ${myVbt.exercise} 功率`, sub: `平均向心功率 (${myVbt.load}kg)`, val: myVbt.meanPower != null ? Math.round(myVbt.meanPower) + ' W' : '--', pr: percentileRank(myVbt.meanPower, vbtLatestList.map(x => x.meanPower)) }
+    );
+  }
+  document.getElementById('briefingPrCount').textContent = `體能 ${latestAthList.length} · VBT ${vbtLatestList.length} · 衝刺 ${sprintSummaries.length} · 活動度 ${romLatestList.length} · 投手 ${allPitchSummaries.length}`;
   if (prRows.length) {
     prBox.innerHTML = prRows.map(r => {
       const pct = r.pr != null ? Math.max(4, Math.min(98, r.pr)) : 0;
@@ -4323,9 +4949,45 @@ function renderBriefing() {
       text: `實測 30m 最佳 ${mySprint.best30m.toFixed(3)}s（一軍參考均值 ${t1Mean30.toFixed(3)}s）。${tip.coachAdvice}`
     });
   }
+  if (myRom) {
+    if (!myAth && !mySprint) {
+      quadBadge.textContent = myRom.groupLabel;
+      quadBadge.className = 'badge ' + myRom.badgeCls;
+    }
+    const bilatNote = myRom.tromDiff != null
+      ? `（雙側 TROM 差 ${myRom.tromDiff >= 0 ? '+' : ''}${myRom.tromDiff.toFixed(1)}°${Math.abs(myRom.tromDiff) > 5 ? '，超過 5° 防護注意線' : '，雙側對稱良好'}）`
+      : '（尚未補測非投擲手）';
+    diags.push({
+      cls: myRom.badgeCls === 'bad' ? 'warn' : myRom.badgeCls,
+      title: `🛡️ 肩關節活動度與防護（${myRom.groupLabel}）：ER ${myRom.er.toFixed(0)}° / IR ${myRom.ir.toFixed(0)}° / TROM ${myRom.trom.toFixed(0)}°`,
+      text: `${myRom.advice} ${bilatNote}`
+    });
+  }
+  if (myVbt) {
+    if (!myAth && !mySprint && !myRom) {
+      quadBadge.textContent = myVbt.zoneLabel;
+      quadBadge.className = 'badge ' + myVbt.zoneCls;
+    }
+    const extraFlags = [];
+    if (myVbt.shortRomCount > 0) extraFlags.push(`行程縮水 ${myVbt.shortRomCount} 下`);
+    if (myVbt.bounceCount > 0) extraFlags.push(`疑觸胸反彈 ${myVbt.bounceCount} 下`);
+    diags.push({
+      cls: myVbt.zoneCls === 'bad' ? 'warn' : myVbt.zoneCls,
+      title: `🏋️ VBT 重訓速度（${myVbt.exercise} ${myVbt.load}kg · ${myVbt.zoneLabel}）：均速 ${myVbt.meanAvgVel.toFixed(2)} m/s / 速降 ${myVbt.meanVL != null ? myVbt.meanVL.toFixed(1) + '%' : '--'}`,
+      text: `${myVbt.advice}${extraFlags.length ? ' 【現場提醒：' + extraFlags.join('、') + '】' : ''}`
+    });
+  }
+  const myBcDiag = typeof getLatestBodyCompMap === 'function' ? getLatestBodyCompMap().get(active) : null;
+  if (myBcDiag) {
+    diags.push({
+      cls: 'mint',
+      title: `⚖️ 身體組成追蹤（${myBcDiag.date}）`,
+      text: `體重 ${myBcDiag.weight != null ? myBcDiag.weight.toFixed(1) + ' kg' : '--'}${myBcDiag.bodyFat != null ? ' · 體脂率 ' + myBcDiag.bodyFat.toFixed(1) + '%' : ''}${myBcDiag.muscle != null ? ' · 肌肉重量 ' + myBcDiag.muscle.toFixed(1) + ' kg' : ''}${myBcDiag.water != null ? ' · 水分 ' + myBcDiag.water.toFixed(1) + '%' : ''}。`
+    });
+  }
   diagBox.innerHTML = diags.length
     ? diags.map(d => `<div class="diag-item ${d.cls}"><strong>${d.title}</strong><span>${d.text}</span></div>`).join('')
-    : '<div class="diag-item"><strong>尚未有足夠數據</strong><span>請為此球員新增體能或投球資料。</span></div>';
+    : '<div class="diag-item"><strong>尚未有足夠數據</strong><span>請為此球員新增體能、活動度或投球資料。</span></div>';
 
   // Swing Lab Summary (若有舊雲端紀錄仍可檢視，否則自動隱藏以免干擾)
   const sum = (window.swingSummaries || {})[active];
@@ -4379,6 +5041,9 @@ function renderRoster() {
     const pCnt = (window.records || []).filter(r => r.name === p.name).length;
     const aCnt = (window.athRecords || []).filter(r => r.name === p.name).length;
     const sCnt = (window.sprintRecords || []).filter(r => r.name === p.name && r.status !== 'outlier').length;
+    const rCnt = (window.romRecords || []).filter(r => r.name === p.name && r.er != null && r.ir != null).length;
+    const bcCnt = (window.bodyCompRecords || []).filter(r => r.name === p.name).length;
+    const vbtCnt = (window.vbtRecords || []).filter(r => r.name === p.name && !r.isTest).length;
     const hasSL = !!(window.swingSummaries || {})[p.name];
     const toggleBtn = p.tier === '2軍'
       ? `<button type="button" class="btn btn-sm" onclick="setPlayerTier('${escHtml(p.name)}','1軍')">改為一軍</button>`
@@ -4394,8 +5059,11 @@ function renderRoster() {
         ${pCnt ? `<span class="badge brand">投球 ${pCnt}</span> ` : ''}
         ${aCnt ? `<span class="badge good">體能 ${aCnt}</span> ` : ''}
         ${sCnt ? `<span class="badge warn">衝刺 ${sCnt}趟</span> ` : ''}
+        ${rCnt ? `<span class="badge mint">肩活動度 ✓</span> ` : ''}
+        ${vbtCnt ? `<span class="badge brand">VBT ${vbtCnt}下</span> ` : ''}
+        ${bcCnt ? `<span class="badge">體組 ✓</span> ` : ''}
         ${hasSL ? `<span class="badge mint">揮棒診斷 ✓</span>` : ''}
-        ${!pCnt && !aCnt && !sCnt && !hasSL ? '<span style="color:var(--muted);font-size:12px;">尚無紀錄</span>' : ''}
+        ${!pCnt && !aCnt && !sCnt && !rCnt && !bcCnt && !vbtCnt && !hasSL ? '<span style="color:var(--muted);font-size:12px;">尚無紀錄</span>' : ''}
       </td>
       <td style="display:flex;gap:5px;align-items:center;">
         ${toggleBtn}
@@ -5383,16 +6051,18 @@ function renderSprintExtraSheets() {
   const panel = document.getElementById('sprintExtraSheetsPanel');
   const body = document.getElementById('sprintExtraSheetsBody');
   const syncBtn = document.getElementById('spSyncJumpBtn');
+  const vbtBtn = document.getElementById('spSyncVbtBtn');
   if (!panel || !body) return;
   const store = getTierMetaStore();
   const blocks = [];
-  let hasJump = false;
+  let hasJump = false, hasVel = false;
   ['1軍', '2軍'].forEach(tier => {
     const extras = (store[tier] && store[tier].extraSheets) || {};
     Object.keys(extras).forEach(k => {
       const arr = extras[k];
       if (!Array.isArray(arr) || !arr.length) return;
       if (/jump/i.test(k)) hasJump = true;
+      if (/velocity/i.test(k)) hasVel = true;
       const cols = Object.keys(arr[0] || {}).slice(0, 8);
       blocks.push(`<div style="margin-bottom:12px;">
         <div style="font-size:13px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px;">${tierBadgeHtml(tier)}<span style="color:var(--mint);">${escHtml(k)} 工作表（${arr.length} 筆）</span></div>
@@ -5408,10 +6078,12 @@ function renderSprintExtraSheets() {
   if (!blocks.length) {
     panel.classList.add('hidden');
     if (syncBtn) syncBtn.classList.add('hidden');
+    if (vbtBtn) vbtBtn.classList.add('hidden');
     return;
   }
   panel.classList.remove('hidden');
   if (syncBtn) syncBtn.classList.toggle('hidden', !hasJump);
+  if (vbtBtn) vbtBtn.classList.toggle('hidden', !hasVel);
   body.innerHTML = blocks.join('');
 }
 
@@ -5548,6 +6220,1846 @@ function exportCleanSprintCSV() {
   a.href = url; a.download = `江蘇鉅馬_一二軍30m衝刺清洗報表_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
 }
 
+/* ===== MODULE 3.8: SHOULDER ROM & BODY COMPOSITION ENGINE ===== */
+function setMobTierView(tier) {
+  window.appState.mobTierView = tier === '1軍' || tier === '2軍' ? tier : 'ALL';
+  document.querySelectorAll('#mobTierSeg button').forEach(btn => {
+    const t = btn.dataset.mobTier;
+    btn.classList.remove('active', 'all', 't1', 't2');
+    if (t === window.appState.mobTierView) {
+      btn.classList.add('active', t === '1軍' ? 't1' : t === '2軍' ? 't2' : 'all');
+    }
+  });
+  renderMobilityDashboard();
+}
+
+function triggerMobilityXlsxImport() {
+  const inp = document.getElementById('mobXlsxInput');
+  if (inp) inp.click();
+}
+
+function bindMobilityDrop() {
+  const zone = document.getElementById('mobDropZone');
+  if (!zone || zone._bound) return;
+  zone._bound = true;
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-hot'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-hot'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-hot');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) processMobilityWorkbookFile(file);
+  });
+}
+
+function importMobilityXlsx(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  processMobilityWorkbookFile(file);
+  e.target.value = '';
+}
+
+function detectTierFromSheetName(sheetName) {
+  const s = String(sheetName || '').trim();
+  if (/[-_\s]*2\b|二軍|二军|二線|二线|2軍|2军/i.test(s)) return '2軍';
+  if (/[-_\s]*1\b|一軍|一军|一線|一线|1軍|1军/i.test(s)) return '1軍';
+  return '1軍';
+}
+
+function normalizePercentValue(v) {
+  const n = finiteOrNull(v);
+  if (n == null) return null;
+  if (n > 0 && n <= 1.0) return Number((n * 100).toFixed(1));
+  return Number(n.toFixed(1));
+}
+
+function parseMobilitySheet2D(rows2D, sheetName, sourceFile) {
+  const cleanStr = v => String(v ?? '').trim();
+  let sheetDate = new Date().toISOString().slice(0, 10);
+  let device = '';
+  for (let r = 0; r < Math.min(3, rows2D.length); r++) {
+    const joined = (rows2D[r] || []).map(cleanStr).filter(Boolean).join(' ');
+    const dm = joined.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (dm) {
+      sheetDate = `${dm[1]}-${dm[2].padStart(2, '0')}-${dm[3].padStart(2, '0')}`;
+      const devM = joined.replace(dm[0], '').replace(/测量|測量|测试|測試/g, '').trim();
+      if (devM && !/肩外旋|肩内旋|姓名/.test(devM)) device = devM;
+      break;
+    }
+  }
+
+  let hdrIdx = -1, sheetKind = null;
+  for (let r = 0; r < Math.min(5, rows2D.length); r++) {
+    const cells = (rows2D[r] || []).map(c => cleanStr(c).toLowerCase());
+    const joined = cells.join('|');
+    if (/肩外旋|外旋|\ber\b/.test(joined) && /肩内旋|肩內旋|内旋|內旋|\bir\b/.test(joined)) {
+      hdrIdx = r; sheetKind = 'rom'; break;
+    }
+    if (/体重|體重|体脂|體脂|肌肉/.test(joined)) {
+      hdrIdx = r; sheetKind = 'bodycomp'; break;
+    }
+  }
+  if (hdrIdx < 0) return { kind: 'unknown', roms: [], bcs: [], missing: [] };
+
+  const headers = (rows2D[hdrIdx] || []).map(c => cleanStr(c));
+  const findCol = (regexList, excludeRegex) => {
+    for (const rx of regexList) {
+      for (let i = 0; i < headers.length; i++) {
+        if (!headers[i]) continue;
+        if (excludeRegex && excludeRegex.test(headers[i])) continue;
+        if (rx.test(headers[i])) return i;
+      }
+    }
+    return -1;
+  };
+
+  const sheetTier = detectTierFromSheetName(sheetName);
+
+  if (sheetKind === 'rom') {
+    let nameCol = findCol([/姓名|球員|球员|athlete|player|name/i]);
+    const oppRe = /非投|對側|对侧|左|opp|non/i;
+    const erCol = findCol([/肩外旋|外旋|\ber\b/i], oppRe);
+    const irCol = findCol([/肩内旋|肩內旋|内旋|內旋|\bir\b/i], oppRe);
+    const oppErCol = findCol([/(非投|對側|对侧|opp|non).*外旋|opp.*er/i]);
+    const oppIrCol = findCol([/(非投|對側|对侧|opp|non).*(内旋|內旋)|opp.*ir/i]);
+    const dateCol = findCol([/日期|时间|時間|date/i]);
+    const tierCol = findCol([/層級|层级|一二軍|一二军|tier/i]);
+    const noteCol = findCol([/備註|备注|note/i]);
+    if (nameCol < 0) nameCol = 0;
+
+    const roms = [], missing = [];
+    for (let r = hdrIdx + 1; r < rows2D.length; r++) {
+      const row = rows2D[r] || [];
+      const name = cleanPlayerName(row[nameCol]);
+      if (!name || /平均|均值|合計|合计|統計|统计/.test(name)) continue;
+      const er = erCol >= 0 ? finiteOrNull(row[erCol]) : null;
+      const ir = irCol >= 0 ? finiteOrNull(row[irCol]) : null;
+      const oppEr = oppErCol >= 0 ? finiteOrNull(row[oppErCol]) : null;
+      const oppIr = oppIrCol >= 0 ? finiteOrNull(row[oppIrCol]) : null;
+      const date = (dateCol >= 0 && row[dateCol] != null && cleanStr(row[dateCol]) !== '') ? formatExcelDate(row[dateCol]) : sheetDate;
+      const tier = (tierCol >= 0 && cleanStr(row[tierCol])) ? normalizeTier(row[tierCol]) : sheetTier;
+      const notes = noteCol >= 0 ? cleanStr(row[noteCol]) : '';
+
+      if (er == null || ir == null) {
+        missing.push({ name, tier, date, sheetName });
+        continue;
+      }
+      roms.push({
+        id: `rom_${date}_${name}`,
+        name, tier, date, device: device || 'point-go',
+        er: Number(er.toFixed(1)), ir: Number(ir.toFixed(1)),
+        oppEr: oppEr != null ? Number(oppEr.toFixed(1)) : null,
+        oppIr: oppIr != null ? Number(oppIr.toFixed(1)) : null,
+        notes, sourceFile: sourceFile || ''
+      });
+      if (!window.teamPlayers[name]) {
+        window.teamPlayers[name] = { name, tier, jersey: '', role: '野手', pos: '', gender: '男', hand: 'R', bats: 'R', height: '', weight: '' };
+      } else {
+        window.teamPlayers[name].tier = tier;
+      }
+    }
+    return { kind: 'rom', roms, bcs: [], missing };
+  }
+
+  let nameCol = findCol([/姓名|球員|球员|athlete|player|name/i]);
+  if (nameCol < 0) nameCol = 0;
+  const dateCol = findCol([/时间|時間|日期|date/i]);
+  const tierCol = findCol([/層級|层级|一二軍|一二军|tier/i]);
+  const weightCol = findCol([/体重|體重|weight/i]);
+  const fatCol = findCol([/体脂|體脂|bodyfat|fat/i]);
+  const waterCol = findCol([/水份|水分|water/i]);
+  const muscleCol = findCol([/肌肉|muscle/i]);
+  const heightCol = findCol([/身高|height/i]);
+
+  const bcs = [];
+  for (let r = hdrIdx + 1; r < rows2D.length; r++) {
+    const row = rows2D[r] || [];
+    const name = cleanPlayerName(row[nameCol]);
+    if (!name) continue;
+    const weight = weightCol >= 0 ? finiteOrNull(row[weightCol]) : null;
+    const bodyFat = fatCol >= 0 ? normalizePercentValue(row[fatCol]) : null;
+    const water = waterCol >= 0 ? normalizePercentValue(row[waterCol]) : null;
+    const muscle = muscleCol >= 0 ? finiteOrNull(row[muscleCol]) : null;
+    const height = heightCol >= 0 ? finiteOrNull(row[heightCol]) : null;
+    if (weight == null && bodyFat == null && muscle == null && height == null) continue;
+    const date = (dateCol >= 0 && row[dateCol] != null && cleanStr(row[dateCol]) !== '') ? formatExcelDate(row[dateCol]) : sheetDate;
+    const existingTier = window.teamPlayers[name]?.tier;
+    const tier = (tierCol >= 0 && cleanStr(row[tierCol])) ? normalizeTier(row[tierCol]) : (existingTier || '1軍');
+    bcs.push({
+      id: `bc_${date}_${name}`,
+      name, tier, date,
+      weight: weight != null ? Number(weight.toFixed(1)) : null,
+      bodyFat, water,
+      muscle: muscle != null ? Number(muscle.toFixed(1)) : null,
+      height: height != null ? Number(height.toFixed(1)) : null,
+      sourceFile: sourceFile || ''
+    });
+  }
+  return { kind: 'bodycomp', roms: [], bcs, missing: [] };
+}
+
+function processMobilityWorkbookFile(file) {
+  if (/\.csv$/i.test(file.name)) {
+    Papa.parse(file, {
+      header: false, skipEmptyLines: false,
+      complete: (res) => {
+        const parsed = parseMobilitySheet2D(res.data || [], file.name, file.name);
+        commitMobilityImport(file.name, parsed.roms, parsed.bcs, parsed.missing, { [file.name]: parsed.roms.length + parsed.bcs.length });
+      }
+    });
+    return;
+  }
+  if (typeof XLSX === 'undefined') return showToast('Excel 解析元件 (SheetJS) 尚未載入，請重新整理');
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      const allRoms = [], allBcs = [], allMissing = [], sheetCounts = {};
+      wb.SheetNames.forEach(sn => {
+        const ws = wb.Sheets[sn];
+        const rows2D = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
+        const parsed = parseMobilitySheet2D(rows2D, sn, file.name);
+        sheetCounts[sn] = parsed.roms.length + parsed.bcs.length;
+        allRoms.push(...parsed.roms);
+        allBcs.push(...parsed.bcs);
+        allMissing.push(...parsed.missing);
+      });
+      if (!allRoms.length && !allBcs.length) {
+        return showToast('未在檔案中偵測到「肩外旋／肩內旋」或「體重體脂」欄位');
+      }
+      commitMobilityImport(file.name, allRoms, allBcs, allMissing, sheetCounts);
+    } catch (err) {
+      console.error('Mobility XLSX parse error:', err);
+      showToast('解析 Excel 失敗：' + (err?.message || err));
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function commitMobilityImport(fileName, roms, bcs, missing, sheetCounts) {
+  const romMap = new Map((window.romRecords || []).map(r => [r.id, r]));
+  roms.forEach(r => romMap.set(r.id, r));
+  window.romRecords = [...romMap.values()];
+
+  const bcMap = new Map((window.bodyCompRecords || []).map(r => [r.id, r]));
+  bcs.forEach(r => bcMap.set(r.id, r));
+  window.bodyCompRecords = [...bcMap.values()];
+
+  window.mobilityMeta = {
+    fileName,
+    importedAt: new Date().toLocaleString('zh-TW'),
+    sheetCounts,
+    missingList: missing || []
+  };
+
+  persistCloud('romRecords', window.romRecords);
+  persistCloud('bodyCompRecords', window.bodyCompRecords);
+  persistCloud('mobilityMeta', window.mobilityMeta);
+  persistCloud('teamPlayers', window.teamPlayers);
+  refreshCurrentTab();
+  showToast(`已匯入 ${fileName}：肩活動度 ${roms.length} 筆${bcs.length ? ` · 體重體脂 ${bcs.length} 筆` : ''}${missing.length ? `（缺測 ${missing.length} 人）` : ''}`);
+}
+
+function classifyRomRecord(r) {
+  const er = Number(r.er), ir = Number(r.ir);
+  const trom = er + ir;
+  const oppTrom = (r.oppEr != null && r.oppIr != null) ? (Number(r.oppEr) + Number(r.oppIr)) : null;
+  const tromDiff = oppTrom != null ? (trom - oppTrom) : null;
+  const erDiff = r.oppEr != null ? (er - Number(r.oppEr)) : null;
+  const isInverted = er < ir;
+  const isHyper = (er > 145 || trom > 235 || ir > 105);
+
+  let group = 'balanced', groupLabel = '理想平衡 · 維持強化', badgeCls = 'good';
+  let advice = '肩外旋與總活動度落於理想區間，維持投前動態熱身與每週旋轉肌群離心肌力強化即可。';
+
+  if (er < 95) {
+    group = 'er_low'; groupLabel = '外旋受限 · 優先開展'; badgeCls = 'brand';
+    advice = isInverted
+      ? '肩外旋低於 95° 且呈現內旋大於外旋，建議先複查記錄是否對調；若屬實則重點安排胸大肌／胸小肌、闊背肌伸展與胸椎後伸開展。'
+      : '靜態外旋低於 95°，投擲加速槽空間較緊，建議優先安排胸椎伸展、肩胛骨後傾啟動與闊背肌鬆動，降低手臂代償負荷。';
+  } else if (ir < 70) {
+    group = 'ir_low'; groupLabel = '內旋偏緊 · 後側放鬆'; badgeCls = 'warn';
+    advice = '肩內旋低於 70°，後側關節囊與旋轉肌群緊繃風險較高，建議投前／投後安排改良式 Sleeper Stretch 與 Cross-body 後肩放鬆。';
+  } else if (isHyper) {
+    group = 'hyper'; groupLabel = '超高活動度 / 需複測與穩定'; badgeCls = 'mint';
+    advice = (ir > 105 || trom > 235)
+      ? '內旋 (>105°) 或總活動度 (>235°) 顯著偏高，建議先以「仰躺肩胛壓住固定」複測確認；若屬天生高柔軟度，應減少被動拉筋、改練肩袖離心煞車與動態穩定。'
+      : '外旋大於 145° 屬高柔軟度型態，請搭配外旋／內旋等長與離心肌力強化，避免末端角度失控。';
+  } else if (isInverted) {
+    group = 'er_low'; groupLabel = '內旋＞外旋 · 複查與前胸鬆動'; badgeCls = 'warn';
+    advice = '內旋大於外旋屬非典型投擲肩型態，建議先複查測量時是否數值對調，並加強前胸肌群與胸椎伸展。';
+  }
+
+  return {
+    ...r,
+    tier: getPlayerTier(r.name, r.tier),
+    er, ir, trom, oppTrom, tromDiff, erDiff, isInverted, isHyper,
+    group, groupLabel, badgeCls, advice
+  };
+}
+
+function getLatestRomSummaries(dateFilter = 'ALL', tierFilter = 'ALL', roleFilter = 'ALL') {
+  let rows = (window.romRecords || []).filter(r => r && r.name && Number.isFinite(Number(r.er)) && Number.isFinite(Number(r.ir))).map(classifyRomRecord);
+  if (dateFilter && dateFilter !== 'ALL') rows = rows.filter(r => r.date === dateFilter);
+  if (tierFilter && tierFilter !== 'ALL') rows = rows.filter(r => r.tier === tierFilter);
+  if (roleFilter && roleFilter !== 'ALL') {
+    const pMap = new Map(getAllUnifiedPlayers().map(p => [p.name, p.role || '野手']));
+    rows = rows.filter(r => {
+      const role = pMap.get(r.name) || '野手';
+      if (roleFilter === '投手') return role === '投手' || role === '二刀流';
+      return role !== '投手';
+    });
+  }
+  const byName = new Map();
+  rows.forEach(r => {
+    const prev = byName.get(r.name);
+    if (!prev || String(r.date || '').localeCompare(String(prev.date || '')) >= 0) byName.set(r.name, r);
+  });
+  return [...byName.values()].sort((a, b) => a.er - b.er);
+}
+
+function getLatestBodyCompMap() {
+  const m = new Map();
+  (window.bodyCompRecords || []).forEach(r => {
+    if (!r || !r.name) return;
+    const prev = m.get(r.name);
+    if (!prev || String(r.date || '').localeCompare(String(prev.date || '')) >= 0) {
+      m.set(r.name, { ...r, tier: getPlayerTier(r.name, r.tier) });
+    }
+  });
+  return m;
+}
+
+function resizeMobilityPlots() {
+  ['mobScatterPlot', 'mobTromBarPlot', 'mobPitchCorrPlot', 'mobBodyCompPlot'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.data && window.Plotly) Plotly.Plots.resize(el);
+  });
+}
+
+function renderMobilityDashboard() {
+  bindMobilityDrop();
+  const tierView = window.appState.mobTierView || 'ALL';
+  const roleFilter = document.getElementById('mobRoleFilter')?.value || 'ALL';
+  const colorMode = document.getElementById('mobColorMode')?.value || 'tier';
+  const barSort = document.getElementById('mobBarSort')?.value || 'er_asc';
+  const dateSel = document.getElementById('mobDateFilter');
+  const hiSel = document.getElementById('mobHighlightSel');
+
+  const meta = window.mobilityMeta;
+  const metaEl = document.getElementById('mobImportMeta');
+  const pillsEl = document.getElementById('mobSheetPills');
+  if (meta && metaEl) {
+    metaEl.innerHTML = `已匯入：<b>${escHtml(meta.fileName)}</b>（${escHtml(meta.importedAt)}）· 本機現有活動度 <b>${(window.romRecords || []).length}</b> 筆、體組 <b>${(window.bodyCompRecords || []).length}</b> 筆`;
+    if (pillsEl) {
+      const sc = meta.sheetCounts || {};
+      pillsEl.innerHTML = Object.keys(sc).map(sn => `<span class="badge ${sc[sn] > 0 ? 'good' : ''}">${escHtml(sn)}: ${sc[sn]} 筆</span>`).join('');
+    }
+  } else if (metaEl) {
+    metaEl.innerHTML = '支援自動辨識 <code>活动度 -1</code>（一軍）、<code>活动度-2</code>（二軍）與 <code>体重体脂</code> 工作表，並自動解析表頭測驗日期、設備與選填之非投擲手（對側）角度。';
+    if (pillsEl) pillsEl.innerHTML = '';
+  }
+
+  const allDates = [...new Set((window.romRecords || []).map(r => r.date).filter(Boolean))].sort().reverse();
+  if (dateSel) {
+    const prevD = dateSel.value;
+    dateSel.innerHTML = `<option value="ALL">全部日期 (${allDates.length} 天)</option>` + allDates.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
+    if (allDates.includes(prevD)) dateSel.value = prevD;
+  }
+  const dateFilter = dateSel ? dateSel.value : 'ALL';
+
+  const allTierList = getLatestRomSummaries(dateFilter, 'ALL', roleFilter);
+  const t1All = allTierList.filter(r => r.tier === '1軍');
+  const t2All = allTierList.filter(r => r.tier === '2軍');
+  const badge = document.getElementById('mobTierCountBadge');
+  if (badge) badge.textContent = `一軍 ${t1All.length} 人 · 二軍 ${t2All.length} 人`;
+
+  const list = tierView === 'ALL' ? allTierList : getLatestRomSummaries(dateFilter, tierView, roleFilter);
+  const names = list.map(r => r.name);
+  if (hiSel) {
+    const prevH = hiSel.value;
+    hiSel.innerHTML = '<option value="">不特別標示</option>' + list.map(r => `<option value="${escHtml(r.name)}">[${tierLabel(r.tier)}] ${escHtml(r.name)}</option>`).join('');
+    if (names.includes(prevH)) hiSel.value = prevH;
+  }
+  const hiName = hiSel ? hiSel.value : '';
+
+  const qBanner = document.getElementById('mobQualityBanner');
+  if (qBanner) {
+    const notes = [];
+    const missingList = (meta && meta.missingList) || [];
+    if (missingList.length) {
+      notes.push(`<span class="badge warn">缺測 ${missingList.length} 人：${missingList.map(x => escHtml(x.name)).join('、')}</span>`);
+    }
+    const suspectComp = list.filter(r => r.ir > 105 || r.trom > 235);
+    if (suspectComp.length) {
+      notes.push(`<span class="badge mint">疑肩胛代償／歸零差異 ${suspectComp.length} 人（IR&gt;105° 或 TROM&gt;235°）：下次建議統一仰躺固定肩胛骨 SOP 複測</span>`);
+    }
+    const invList = list.filter(r => r.isInverted);
+    if (invList.length) {
+      notes.push(`<span class="badge bad">內旋＞外旋 ${invList.length} 人（${invList.slice(0, 5).map(x => escHtml(x.name)).join('、')}${invList.length > 5 ? '…' : ''}）：請先確認記錄是否對調</span>`);
+    }
+    const hasOpp = list.some(r => r.oppEr != null && r.oppIr != null);
+    if (list.length && !hasOpp) {
+      notes.push(`<span class="badge">提示：目前僅含單側數據，建議下次加測「非投擲手」即可自動計算雙側 TROM 差（&gt;5° 防護篩檢）</span>`);
+    }
+    if (notes.length) {
+      qBanner.classList.remove('hidden');
+      qBanner.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><strong style="font-size:13px;color:var(--warn);">🩺 運科測量品質與 SOP 提醒：</strong>${notes.join('')}</div>`;
+    } else qBanner.classList.add('hidden');
+  }
+
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  const erVals = list.map(r => r.er), irVals = list.map(r => r.ir), tromVals = list.map(r => r.trom);
+  const focusCnt = list.filter(r => r.er < 95 || r.ir < 70 || r.trom < 165).length;
+
+  document.getElementById('mobKpiCount').textContent = list.length ? `${list.length} 人` : '--';
+  document.getElementById('mobKpiSub').textContent = list.length ? `一軍 ${list.filter(r=>r.tier==='1軍').length} · 二軍 ${list.filter(r=>r.tier==='2軍').length}` : '等待匯入活動度檔';
+  if (erVals.length) {
+    document.getElementById('mobKpiEr').textContent = avg(erVals).toFixed(1) + '°';
+    document.getElementById('mobKpiErSub').textContent = `範圍 ${Math.min(...erVals).toFixed(0)}° – ${Math.max(...erVals).toFixed(0)}°`;
+    document.getElementById('mobKpiIr').textContent = avg(irVals).toFixed(1) + '°';
+    document.getElementById('mobKpiIrSub').textContent = `範圍 ${Math.min(...irVals).toFixed(0)}° – ${Math.max(...irVals).toFixed(0)}°`;
+    document.getElementById('mobKpiTrom').textContent = avg(tromVals).toFixed(1) + '°';
+    document.getElementById('mobKpiTromSub').textContent = `範圍 ${Math.min(...tromVals).toFixed(0)}° – ${Math.max(...tromVals).toFixed(0)}°`;
+    document.getElementById('mobKpiFocus').textContent = `${focusCnt} 人`;
+    document.getElementById('mobKpiFocusSub').textContent = `佔比 ${((focusCnt / list.length) * 100).toFixed(0)}% · 優先開展/放鬆`;
+  } else {
+    ['mobKpiEr','mobKpiIr','mobKpiTrom','mobKpiFocus'].forEach(id => document.getElementById(id).textContent = '--');
+    document.getElementById('mobKpiErSub').textContent = '投擲門票參考 115°–135°';
+    document.getElementById('mobKpiIrSub').textContent = '靜態固定參考 65°–90°';
+    document.getElementById('mobKpiTromSub').textContent = 'ER + IR · 安全目標 175°–195°';
+    document.getElementById('mobKpiFocusSub').textContent = 'ER<95° 或 IR<70° 或 TROM<165°';
+  }
+
+  const bcAll = [...getLatestBodyCompMap().values()].filter(r => tierView === 'ALL' || r.tier === tierView);
+  const bcW = bcAll.map(r => r.weight).filter(Number.isFinite);
+  const bcF = bcAll.map(r => r.bodyFat).filter(Number.isFinite);
+  const bcM = bcAll.map(r => r.muscle).filter(Number.isFinite);
+  document.getElementById('mobKpiBc').textContent = bcAll.length ? `${bcAll.length} 人${bcF.length ? ' / ' + avg(bcF).toFixed(1) + '%' : ''}` : '--';
+  document.getElementById('mobKpiBcSub').textContent = bcW.length ? `均重 ${avg(bcW).toFixed(1)}kg${bcM.length ? ' · 肌重 ' + avg(bcM).toFixed(1) + 'kg' : ''}` : '平均體重 / 肌肉重量';
+
+  const tc = themeColors();
+  document.getElementById('mobScatterBadge').textContent = `${tierView === 'ALL' ? '一+二軍對照' : tierLabel(tierView)} · ${list.length} 人`;
+  if (!list.length) {
+    Plotly.react('mobScatterPlot', [], {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      annotations: [{ text: '拖曳「肩內外旋.xlsx」至上方匯入區，立即開啟肩關節活動度防護四象限圖', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 13.5, color: tc.muted } }],
+      xaxis: { visible: false }, yaxis: { visible: false }
+    }, { responsive: true, displayModeBar: false });
+    document.getElementById('mobGroupGrid').innerHTML = '';
+  } else {
+    const xMin = Math.min(60, Math.min(...erVals) - 8), xMax = Math.max(175, Math.max(...erVals) + 10);
+    const yMin = Math.min(45, Math.min(...irVals) - 8), yMax = Math.max(148, Math.max(...irVals) + 10);
+    const grpCol = { er_low: tc.brand, ir_low: tc.warn, balanced: tc.good, hyper: tc.mint };
+    const regPts = list.filter(p => !hiName || p.name !== hiName);
+    const hiPts = hiName ? list.filter(p => p.name === hiName) : [];
+    const hoverTpl = '<b>%{customdata[0]}</b> [%{customdata[1]}]<br>肩外旋 ER: %{x:.1f}°<br>肩內旋 IR: %{y:.1f}°<br>總活動度 TROM: %{customdata[2]:.1f}°<br>防護分群: %{customdata[3]}<extra></extra>';
+
+    const traces = [];
+    if (colorMode === 'tier') {
+      const p1 = regPts.filter(p => p.tier === '1軍'), p2 = regPts.filter(p => p.tier === '2軍');
+      if (p1.length) traces.push({
+        type: 'scatter', mode: 'markers+text', name: '一軍 (●)',
+        x: p1.map(p => p.er), y: p1.map(p => p.ir),
+        text: p1.map(p => p.name), textposition: 'top center', textfont: { color: tc.text, size: 10.5, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 12, color: '#EE601C', symbol: 'circle', line: { color: tc.bg, width: 1.8 }, opacity: 0.93 },
+        customdata: p1.map(p => [p.name, '一軍', p.trom, p.groupLabel]),
+        hovertemplate: hoverTpl
+      });
+      if (p2.length) traces.push({
+        type: 'scatter', mode: 'markers+text', name: '二軍 (◆)',
+        x: p2.map(p => p.er), y: p2.map(p => p.ir),
+        text: p2.map(p => p.name), textposition: 'top center', textfont: { color: tc.light ? '#0284C7' : '#7DD3FC', size: 10.5, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 12, color: '#38BDF8', symbol: 'diamond', line: { color: tc.bg, width: 1.8 }, opacity: 0.93 },
+        customdata: p2.map(p => [p.name, '二軍', p.trom, p.groupLabel]),
+        hovertemplate: hoverTpl
+      });
+    } else {
+      traces.push({
+        type: 'scatter', mode: 'markers+text', name: '防護分群',
+        x: regPts.map(p => p.er), y: regPts.map(p => p.ir),
+        text: regPts.map(p => p.name), textposition: 'top center', textfont: { color: tc.text, size: 10.5, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 12, color: regPts.map(p => grpCol[p.group] || tc.mint), symbol: regPts.map(p => p.tier === '2軍' ? 'diamond' : 'circle'), line: { color: tc.bg, width: 1.8 }, opacity: 0.93 },
+        customdata: regPts.map(p => [p.name, tierLabel(p.tier), p.trom, p.groupLabel]),
+        hovertemplate: hoverTpl
+      });
+    }
+    if (hiPts.length) {
+      traces.push({
+        type: 'scatter', mode: 'markers+text', name: `鎖定：${hiName}`,
+        x: hiPts.map(p => p.er), y: hiPts.map(p => p.ir),
+        text: hiPts.map(p => `★ ${p.name}`), textposition: 'top center', textfont: { color: tc.warn, size: 13, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 19, color: tc.warn, symbol: 'star', line: { color: '#ffffff', width: 2 } },
+        hovertemplate: '<b>★ %{text}</b><br>ER %{x:.1f}° / IR %{y:.1f}°<extra></extra>'
+      });
+    }
+
+    const shapes = [
+      { type: 'rect', x0: 105, x1: 145, y0: 65, y1: 95, layer: 'below', fillcolor: 'rgba(52,211,153,0.08)', line: { color: 'rgba(52,211,153,0.55)', width: 1.5, dash: 'dot' } },
+      { type: 'line', x0: 95, x1: 95, y0: yMin, y1: yMax, line: { color: 'rgba(238,96,28,0.65)', width: 1.5, dash: 'dash' } },
+      { type: 'line', x0: xMin, x1: xMax, y0: 70, y1: 70, line: { color: 'rgba(251,191,36,0.60)', width: 1.5, dash: 'dash' } },
+      { type: 'line', x0: xMin, x1: xMax, y0: 165 - xMin, y1: 165 - xMax, line: { color: 'rgba(251,113,133,0.45)', width: 1.2, dash: 'dot' } },
+      { type: 'line', x0: xMin, x1: xMax, y0: 235 - xMin, y1: 235 - xMax, line: { color: 'rgba(142,196,186,0.45)', width: 1.2, dash: 'dash' } }
+    ];
+
+    Plotly.react('mobScatterPlot', traces, {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      font: { color: tc.muted, size: 11, family: 'Noto Sans TC, sans-serif' },
+      margin: { t: 32, r: 24, l: 58, b: 48 },
+      showlegend: colorMode === 'tier',
+      legend: { orientation: 'h', y: 1.10, x: 0, font: { color: tc.text, size: 11 } },
+      xaxis: { title: '投擲手肩外旋 ER (°) → 投球蓄力空間', range: [xMin, xMax], gridcolor: tc.grid, zeroline: false },
+      yaxis: { title: '投擲手肩內旋 IR (°) ↑ 後側柔軟度', range: [yMin, yMax], gridcolor: tc.grid, zeroline: false },
+      shapes,
+      annotations: [
+        { x: 125, y: 95, yanchor: 'bottom', text: '投擲安全參考區 (ER 105–145°)', showarrow: false, font: { size: 10.5, color: tc.good } },
+        { x: 95, y: yMax - 2, xanchor: 'right', yanchor: 'top', text: '← ER<95° 外旋受限', showarrow: false, font: { size: 10.5, color: tc.brand } },
+        { x: xMax - 2, y: 70, xanchor: 'right', yanchor: 'top', text: '↓ IR<70° 內旋偏緊', showarrow: false, font: { size: 10.5, color: tc.warn } },
+        { x: xMax - 3, y: Math.max(yMin + 4, 235 - (xMax - 3)), xanchor: 'right', text: 'TROM 235° 複測/穩定線', showarrow: false, font: { size: 10, color: tc.mint } }
+      ],
+      hoverlabel: { bgcolor: tc.hoverBg, bordercolor: tc.hoverBorder, font: { color: tc.text, size: 12 } }
+    }, { responsive: true, displayModeBar: false });
+
+    const byG = { er_low: [], ir_low: [], balanced: [], hyper: [] };
+    list.forEach(p => { if (byG[p.group]) byG[p.group].push(p); });
+    const mkCard = (cls, title, sub, desc, arr) => `
+      <div class="quad-card ${cls}">
+        <div class="quad-title"><span>${title}</span><span class="badge">${arr.length} 人</span></div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);">${sub}</div>
+        <p class="quad-desc">${desc}</p>
+        <div class="quad-pills">
+          ${arr.length ? arr.map(p => `<button type="button" class="quad-pill" style="border-color:${p.tier === '2軍' ? 'rgba(56,189,248,0.55)' : 'rgba(238,96,28,0.5)'}" onclick="jumpToBriefing('${escHtml(p.name)}')">[${tierLabel(p.tier)}] ${escHtml(p.name)} · ${p.er.toFixed(0)}/${p.ir.toFixed(0)}°</button>`).join('') : '<span style="font-size:12px;color:var(--muted);">目前無球員落於此分群</span>'}
+        </div>
+      </div>`;
+    document.getElementById('mobGroupGrid').innerHTML =
+      mkCard('q2', '外旋受限 · 優先開展組', 'ER < 95° 或 內旋大於外旋', '優先安排胸椎後伸、胸小肌／闊背肌伸展與肩胛後傾啟動，避免加速期代償。', byG.er_low) +
+      mkCard('q4', '內旋偏緊 · 後側放鬆組', 'IR < 70°（且 ER ≥ 95°）', '投前／投後執行改良式 Sleeper Stretch 與後側關節囊放鬆，維持減速緩衝空間。', byG.ir_low) +
+      mkCard('q1', '理想平衡 · 維持強化組', 'ER 95–145° × IR 70–105°', '活動度空間良好，維持常規動態熱身並持續強化旋轉肌離心煞車肌力。', byG.balanced) +
+      mkCard('q3', '超高活動度 / 需複測穩定組', 'ER > 145° 或 TROM > 235°', '先核對仰躺固定肩胛 SOP；若屬天生過鬆，減少被動拉筋、專注肩袖離心穩定。', byG.hyper);
+  }
+
+  if (!list.length) {
+    Plotly.react('mobTromBarPlot', [], { paper_bgcolor: tc.bg, plot_bgcolor: tc.bg, annotations: [{ text: '尚無活動度排行數據', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 13, color: tc.muted } }], xaxis: { visible: false }, yaxis: { visible: false } }, { responsive: true, displayModeBar: false });
+  } else {
+    const sorted = list.slice();
+    if (barSort === 'er_asc') sorted.sort((a, b) => a.er - b.er);
+    else if (barSort === 'er_desc') sorted.sort((a, b) => b.er - a.er);
+    else if (barSort === 'trom_asc') sorted.sort((a, b) => a.trom - b.trom);
+    else sorted.sort((a, b) => b.trom - a.trom);
+    const show = sorted.slice(0, 32).reverse();
+    Plotly.react('mobTromBarPlot', [
+      {
+        type: 'bar', orientation: 'h', name: '肩外旋 ER',
+        y: show.map(x => `[${x.tier === '2軍' ? '二' : '一'}] ${x.name}`),
+        x: show.map(x => x.er),
+        marker: { color: show.map(x => x.tier === '2軍' ? '#0284C7' : '#EE601C') },
+        text: show.map(x => `${x.er.toFixed(0)}°`), textposition: 'inside', textfont: { color: '#fff', size: 10 }
+      },
+      {
+        type: 'bar', orientation: 'h', name: '肩內旋 IR',
+        y: show.map(x => `[${x.tier === '2軍' ? '二' : '一'}] ${x.name}`),
+        x: show.map(x => x.ir),
+        marker: { color: show.map(x => x.tier === '2軍' ? 'rgba(56,189,248,0.45)' : 'rgba(247,148,29,0.45)') },
+        text: show.map(x => `${x.ir.toFixed(0)}° (${x.trom.toFixed(0)}°)`), textposition: 'outside', textfont: { color: tc.text, size: 9.5 }
+      }
+    ], {
+      barmode: 'stack', paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      font: { color: tc.muted, size: 10.5, family: 'Noto Sans TC, sans-serif' },
+      margin: { t: 28, r: 74, l: 88, b: 36 },
+      legend: { orientation: 'h', y: 1.10, x: 0, font: { color: tc.text, size: 10.5 } },
+      xaxis: { title: '總活動度 TROM (°)', range: [0, Math.max(295, Math.max(...show.map(x => x.trom)) + 34)], gridcolor: tc.grid },
+      yaxis: { gridcolor: 'transparent', automargin: true },
+      shapes: [
+        { type: 'line', x0: 175, x1: 175, y0: -0.5, y1: show.length - 0.5, line: { color: tc.good, width: 1.5, dash: 'dot' } },
+        { type: 'line', x0: 235, x1: 235, y0: -0.5, y1: show.length - 0.5, line: { color: tc.warn, width: 1.5, dash: 'dash' } }
+      ]
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  const pitchByName = new Map();
+  (window.records || []).forEach(r => {
+    if (!pitchByName.has(r.name)) pitchByName.set(r.name, []);
+    pitchByName.get(r.name).push(r);
+  });
+  const pitchJoin = [];
+  list.forEach(rom => {
+    const pRows = pitchByName.get(rom.name);
+    if (!pRows || !pRows.length) return;
+    const fb = pRows.filter(r => FASTBALL_TYPES.includes(r.pitchType));
+    const pool = fb.length ? fb : pRows;
+    const spds = pool.map(r => dispPitchSpeed(r.speed)).filter(Number.isFinite);
+    if (!spds.length) return;
+    pitchJoin.push({ ...rom, avgVelo: avg(spds), maxVelo: Math.max(...spds), nPitch: pRows.length });
+  });
+
+  const corrBadge = document.getElementById('mobPitchCorrBadge');
+  const corrNote = document.getElementById('mobPitchCorrNote');
+  if (!pitchJoin.length) {
+    if (corrBadge) corrBadge.textContent = '尚未串聯投球 CSV';
+    if (corrNote) corrNote.innerHTML = '尚未偵測到同時具備「肩活動度」與「Rapsodo 投球」紀錄的同名投手。匯入投手 CSV 後此圖將自動啟用。';
+    Plotly.react('mobPitchCorrPlot', [], {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      annotations: [{ text: '匯入「投手軌跡」Rapsodo CSV 後<br>自動串聯同名投手繪製【肩外旋 × 速球均速】關聯圖', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 13, color: tc.muted } }],
+      xaxis: { visible: false }, yaxis: { visible: false }
+    }, { responsive: true, displayModeBar: false });
+  } else {
+    const reg = calcLinearRegression(pitchJoin.map(p => p.er), pitchJoin.map(p => p.avgVelo));
+    if (corrBadge) corrBadge.textContent = reg.r != null ? `r = ${reg.r.toFixed(2)} · n=${pitchJoin.length}` : `已串聯 ${pitchJoin.length} 位投手`;
+    if (corrNote) corrNote.innerHTML = `已串聯 <b>${pitchJoin.length}</b> 位投手（以速球均速 ${speedUnitLabel()} 對照靜態肩外旋）。若外旋受限 (&lt;95°) 且球速偏低，可列為優先開展對象。`;
+    const xs = pitchJoin.map(p => p.er), ys = pitchJoin.map(p => p.avgVelo);
+    const traces = [{
+      type: 'scatter', mode: 'markers+text', name: '投手',
+      x: xs, y: ys,
+      text: pitchJoin.map(p => p.name), textposition: 'top center', textfont: { color: tc.text, size: 11 },
+      marker: { size: 13, color: pitchJoin.map(p => p.tier === '2軍' ? '#38BDF8' : '#EE601C'), symbol: pitchJoin.map(p => p.tier === '2軍' ? 'diamond' : 'circle'), line: { color: tc.bg, width: 2 } },
+      hovertemplate: `<b>%{text}</b><br>肩外旋: %{x:.1f}°<br>速球均速: %{y:.1f} ${speedUnitLabel()}<extra></extra>`
+    }];
+    if (reg.slope != null && pitchJoin.length >= 2) {
+      const x0 = Math.min(...xs) - 4, x1 = Math.max(...xs) + 4;
+      traces.unshift({ type: 'scatter', mode: 'lines', x: [x0, x1], y: [reg.slope * x0 + reg.intercept, reg.slope * x1 + reg.intercept], line: { color: tc.mint, width: 2, dash: 'dash' }, hoverinfo: 'skip', showlegend: false });
+    }
+    Plotly.react('mobPitchCorrPlot', traces, {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg, font: { color: tc.muted, size: 11, family: 'Noto Sans TC, sans-serif' },
+      margin: { t: 24, r: 20, l: 56, b: 46 }, showlegend: false,
+      xaxis: { title: '靜態肩外旋 ER (°)', gridcolor: tc.grid },
+      yaxis: { title: `速球均速 (${speedUnitLabel()})`, gridcolor: tc.grid },
+      hoverlabel: { bgcolor: tc.hoverBg, bordercolor: tc.hoverBorder, font: { color: tc.text, size: 12 } }
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  renderBodyCompSection(bcAll, tc);
+  renderMobilityTable();
+  renderMobilityTierCompare(allTierList);
+}
+
+function renderBodyCompSection(bcList, tc) {
+  const tiles = document.getElementById('mobBcTiles');
+  const tbody = document.getElementById('mobBodyCompTbody');
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  const wArr = bcList.map(r => r.weight).filter(Number.isFinite);
+  const fArr = bcList.map(r => r.bodyFat).filter(Number.isFinite);
+  const mArr = bcList.map(r => r.muscle).filter(Number.isFinite);
+  const waArr = bcList.map(r => r.water).filter(Number.isFinite);
+
+  if (tiles) {
+    const mk = (l, v, s) => `<div class="mini-tile"><div class="mt-lbl">${l}</div><div class="mt-val">${v}</div><div class="mt-sub">${s}</div></div>`;
+    tiles.innerHTML =
+      mk('平均體重', wArr.length ? avg(wArr).toFixed(1) + ' kg' : '--', `共 ${bcList.length} 筆最新體組`) +
+      mk('平均體脂率', fArr.length ? avg(fArr).toFixed(1) + ' %' : '--', '建議追蹤季中波動') +
+      mk('平均肌肉重量', mArr.length ? avg(mArr).toFixed(1) + ' kg' : '--', '力量儲備底盤') +
+      mk('平均水分含量', waArr.length ? avg(waArr).toFixed(1) + ' %' : '--', '恢復與補水狀態');
+  }
+
+  if (!bcList.length) {
+    Plotly.react('mobBodyCompPlot', [], {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      annotations: [{ text: '匯入含「体重体脂」工作表的 Excel 或點右上「新增體組」', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 12.5, color: tc.muted } }],
+      xaxis: { visible: false }, yaxis: { visible: false }
+    }, { responsive: true, displayModeBar: false });
+  } else {
+    const sorted = bcList.slice().sort((a, b) => (b.weight || 0) - (a.weight || 0)).slice(0, 24);
+    Plotly.react('mobBodyCompPlot', [
+      { type: 'bar', name: '體重 (kg)', x: sorted.map(r => r.name), y: sorted.map(r => r.weight), marker: { color: tc.brand }, yaxis: 'y1' },
+      { type: 'bar', name: '肌肉重 (kg)', x: sorted.map(r => r.name), y: sorted.map(r => r.muscle), marker: { color: tc.mint }, yaxis: 'y1' },
+      { type: 'scatter', mode: 'lines+markers', name: '體脂率 (%)', x: sorted.map(r => r.name), y: sorted.map(r => r.bodyFat), line: { color: tc.warn, width: 2.5 }, marker: { size: 8 }, yaxis: 'y2' }
+    ], {
+      barmode: 'group', paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      font: { color: tc.muted, size: 10.5, family: 'Noto Sans TC, sans-serif' },
+      margin: { t: 28, r: 48, l: 48, b: 56 },
+      legend: { orientation: 'h', y: 1.14, x: 0, font: { color: tc.text, size: 10.5 } },
+      xaxis: { gridcolor: tc.grid },
+      yaxis: { title: '公斤 (kg)', gridcolor: tc.grid },
+      yaxis2: { title: '體脂 (%)', overlaying: 'y', side: 'right', showgrid: false, font: { color: tc.warn } }
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  if (tbody) {
+    const allBc = (window.bodyCompRecords || []).map(r => ({ ...r, tier: getPlayerTier(r.name, r.tier) }))
+      .filter(r => window.appState.mobTierView === 'ALL' || r.tier === window.appState.mobTierView)
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    if (!allBc.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted);">尚無體重體脂紀錄</td></tr>';
+    } else {
+      tbody.innerHTML = allBc.map(r => `<tr>
+        <td>${escHtml(r.date)}</td>
+        <td>${tierBadgeHtml(r.tier)}</td>
+        <td style="font-family:var(--font-sans);font-weight:700;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
+        <td style="color:var(--brand-hi);font-weight:700;">${r.weight != null ? r.weight.toFixed(1) : '--'}</td>
+        <td>${r.bodyFat != null ? r.bodyFat.toFixed(1) + '%' : '--'}</td>
+        <td style="color:var(--mint);">${r.muscle != null ? r.muscle.toFixed(1) : '--'}</td>
+        <td>${r.water != null ? r.water.toFixed(1) + '%' : '--'}</td>
+        <td>${r.height != null ? r.height.toFixed(1) : '--'}</td>
+        <td>
+          <button type="button" class="btn btn-sm" onclick="requireCoachAuth(() => openBcModal('${escHtml(r.id)}'))">編輯</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="requireCoachAuth(() => deleteBcRecord('${escHtml(r.id)}'))">刪除</button>
+        </td>
+      </tr>`).join('');
+    }
+  }
+}
+
+function renderMobilityTable() {
+  const tbody = document.getElementById('mobRomTbody');
+  if (!tbody) return;
+  const tierView = window.appState.mobTierView || 'ALL';
+  const roleFilter = document.getElementById('mobRoleFilter')?.value || 'ALL';
+  const dateFilter = document.getElementById('mobDateFilter')?.value || 'ALL';
+  const q = (document.getElementById('mobTableSearch')?.value || '').trim().toLowerCase();
+  const stF = document.getElementById('mobStatusFilter')?.value || 'ALL';
+
+  const rows = getLatestRomSummaries(dateFilter, tierView, roleFilter).filter(r => {
+    if (q && !r.name.toLowerCase().includes(q)) return false;
+    if (stF === 'inverted') return r.isInverted;
+    if (stF !== 'ALL' && r.group !== stF) return false;
+    return true;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:20px;color:var(--muted);">尚無符合條件的肩關節活動度紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const oppTxt = (r.oppEr != null && r.oppIr != null) ? `${r.oppEr.toFixed(0)}° / ${r.oppIr.toFixed(0)}°` : '<span style="color:var(--muted);">未測</span>';
+    const diffTxt = r.tromDiff != null
+      ? `<span class="badge ${Math.abs(r.tromDiff) > 5 ? 'bad' : 'good'}">${r.tromDiff >= 0 ? '+' : ''}${r.tromDiff.toFixed(1)}°</span>`
+      : '<span style="color:var(--muted);">--</span>';
+    return `<tr>
+      <td>${tierBadgeHtml(r.tier)}</td>
+      <td style="font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
+      <td class="mono">${escHtml(r.date)}</td>
+      <td class="mono" style="color:${r.er < 95 ? 'var(--brand-hi)' : 'var(--good)'};font-weight:700;">${r.er.toFixed(0)}°</td>
+      <td class="mono" style="color:${r.ir < 70 ? 'var(--warn)' : 'var(--text)'};font-weight:700;">${r.ir.toFixed(0)}°</td>
+      <td class="mono" style="font-weight:800;color:var(--text);">${r.trom.toFixed(0)}°</td>
+      <td class="mono">${oppTxt}</td>
+      <td>${diffTxt}</td>
+      <td><span class="badge ${r.badgeCls}">${escHtml(r.groupLabel)}</span></td>
+      <td style="white-space:normal;min-width:240px;max-width:340px;font-size:12px;color:var(--text-2);line-height:1.4;">${escHtml(r.advice)}</td>
+      <td style="display:flex;gap:5px;align-items:center;">
+        <button type="button" class="btn btn-sm" onclick="requireCoachAuth(() => openRomModal('${escHtml(r.id)}'))">編輯</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="requireCoachAuth(() => deleteRomRecord('${escHtml(r.id)}'))">刪除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMobilityTierCompare(allList) {
+  const panel = document.getElementById('mobTierComparePanel');
+  const h2h = document.getElementById('mobH2HGrid');
+  const adv = document.getElementById('mobAdviceGrid');
+  if (!panel || !h2h || !adv) return;
+  const t1 = allList.filter(r => r.tier === '1軍');
+  const t2 = allList.filter(r => r.tier === '2軍');
+  if (!t1.length || !t2.length) {
+    panel.classList.add('hidden');
+    return;
+  }
+  panel.classList.remove('hidden');
+  const avgK = (arr, k) => arr.length ? arr.reduce((s, r) => s + r[k], 0) / arr.length : null;
+  const m1Er = avgK(t1, 'er'), m2Er = avgK(t2, 'er');
+  const m1Ir = avgK(t1, 'ir'), m2Ir = avgK(t2, 'ir');
+  const m1Tr = avgK(t1, 'trom'), m2Tr = avgK(t2, 'trom');
+
+  const mk = (lbl, v1, v2) => {
+    const gap = (v1 != null && v2 != null) ? (v1 - v2) : null;
+    return `<div class="h2h-card">
+      <div class="h-lbl">${lbl}</div>
+      <div class="h-row"><span>一軍</span><span class="h-t1">${v1 != null ? v1.toFixed(1) + '°' : '--'}</span></div>
+      <div class="h-row"><span>二軍</span><span class="h-t2">${v2 != null ? v2.toFixed(1) + '°' : '--'}</span></div>
+      <div class="h-gap">組間差距：${gap != null ? (gap >= 0 ? '一軍高 +' + gap.toFixed(1) + '°' : '二軍高 +' + Math.abs(gap).toFixed(1) + '°') : '--'}</div>
+    </div>`;
+  };
+  h2h.innerHTML =
+    `<div class="h2h-card">
+      <div class="h-lbl">受測人數對照</div>
+      <div class="h-row"><span>一軍</span><span class="h-t1">${t1.length} 人</span></div>
+      <div class="h-row"><span>二軍</span><span class="h-t2">${t2.length} 人</span></div>
+      <div class="h-gap">${Math.abs(m1Er - m2Er) > 15 ? '提醒：兩組外旋均值差逾 15°，建議確認施測基準' : '兩組施測分佈一致'}</div>
+    </div>` +
+    mk('肩外旋 ER 均值', m1Er, m2Er) +
+    mk('肩內旋 IR 均值', m1Ir, m2Ir) +
+    mk('總活動度 TROM 均值', m1Tr, m2Tr);
+
+  const tightList = allList.filter(r => r.er < 95 || r.ir < 70 || r.trom < 165).sort((a, b) => a.er - b.er).slice(0, 10);
+  const checkList = allList.filter(r => r.isInverted || r.trom > 235 || r.er > 145).sort((a, b) => b.trom - a.trom).slice(0, 10);
+
+  adv.innerHTML = `
+    <div class="promo-box up">
+      <div class="quad-title"><span style="color:var(--brand-hi);">🧘 優先鬆動與活動度開展名單</span><span class="badge brand">${tightList.length} 人</span></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">外旋 &lt;95°、內旋 &lt;70° 或總活動度 &lt;165° 之選手，建議優先納入投前開展與投後放鬆課表</div>
+      ${tightList.length ? tightList.map(p => `<div class="promo-item">
+        <div class="pi-info">
+          <div class="pi-name"><span style="cursor:pointer;" onclick="jumpToBriefing('${escHtml(p.name)}')">${escHtml(p.name)}</span>${tierBadgeHtml(p.tier)}<span class="badge ${p.badgeCls}">ER ${p.er.toFixed(0)}° / IR ${p.ir.toFixed(0)}°</span><span class="badge">TROM ${p.trom.toFixed(0)}°</span></div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;line-height:1.45;">💡 ${escHtml(p.advice)}</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-mint" onclick="jumpToBriefing('${escHtml(p.name)}')">簡報 →</button>
+      </div>`).join('') : '<p style="font-size:12px;color:var(--muted);margin:10px 0 0;">目前全員未出現明顯受限數值。</p>'}
+    </div>
+    <div class="promo-box down">
+      <div class="quad-title"><span style="color:var(--mint);">🛡️ 複測確認與關節穩定度強化名單</span><span class="badge mint">${checkList.length} 人</span></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">超高活動度（TROM &gt;235° / ER &gt;145°）或內旋＞外旋選手，建議複測 SOP 並強化肩袖離心穩定</div>
+      ${checkList.length ? checkList.map(p => `<div class="promo-item">
+        <div class="pi-info">
+          <div class="pi-name"><span style="cursor:pointer;" onclick="jumpToBriefing('${escHtml(p.name)}')">${escHtml(p.name)}</span>${tierBadgeHtml(p.tier)}<span class="badge ${p.badgeCls}">ER ${p.er.toFixed(0)}° / IR ${p.ir.toFixed(0)}°</span><span class="badge">TROM ${p.trom.toFixed(0)}°</span></div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;line-height:1.45;">💡 ${escHtml(p.advice)}</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="jumpToBriefing('${escHtml(p.name)}')">簡報 →</button>
+      </div>`).join('') : '<p style="font-size:12px;color:var(--muted);margin:10px 0 0;">目前無超高活動度或反向型態選手。</p>'}
+    </div>`;
+}
+
+function syncBodyCompToRoster() {
+  const bcMap = getLatestBodyCompMap();
+  if (!bcMap.size) return showToast('目前沒有體重體脂資料可同步');
+  let cnt = 0;
+  bcMap.forEach((bc, name) => {
+    if (!window.teamPlayers[name]) {
+      window.teamPlayers[name] = { name, tier: bc.tier || '1軍', jersey: '', role: '野手', pos: '', gender: '男', hand: 'R', bats: 'R', height: bc.height || '', weight: bc.weight || '' };
+    } else {
+      if (bc.height != null) window.teamPlayers[name].height = bc.height;
+      if (bc.weight != null) window.teamPlayers[name].weight = bc.weight;
+    }
+    if (window.athletes[name]) {
+      if (bc.height != null) window.athletes[name].height = bc.height;
+      if (bc.weight != null) window.athletes[name].weight = bc.weight;
+    }
+    cnt++;
+  });
+  persistCloud('teamPlayers', window.teamPlayers);
+  persistCloud('pitchAthletes', window.athletes);
+  showToast(`已將 ${cnt} 位球員的最新身高／體重同步至統一球員名冊`);
+}
+
+function clearMobilityLocalData(scope = 'ALL') {
+  const msg = scope === 'BC' ? '確定要清空所有體重體脂紀錄嗎？' : '確定要清空本頁全部的肩關節活動度與體重體脂紀錄嗎？';
+  if (!confirm(msg)) return;
+  if (scope === 'BC') {
+    window.bodyCompRecords = [];
+  } else {
+    window.romRecords = [];
+    window.bodyCompRecords = [];
+    window.mobilityMeta = null;
+  }
+  persistCloud('romRecords', window.romRecords);
+  persistCloud('bodyCompRecords', window.bodyCompRecords);
+  persistCloud('mobilityMeta', window.mobilityMeta);
+  refreshCurrentTab();
+  showToast(scope === 'BC' ? '已清空體重體脂紀錄' : '已清空身體素質與防護測試資料');
+}
+
+function syncRomModalTierFromName(raw) {
+  const n = cleanPlayerName(raw);
+  if (n && window.teamPlayers && window.teamPlayers[n] && window.teamPlayers[n].tier) {
+    const sel = document.getElementById('romTierInput');
+    if (sel) sel.value = normalizeTier(window.teamPlayers[n].tier);
+  }
+}
+
+function updateRomModalPreview() {
+  const er = parseFloat(document.getElementById('romErInput')?.value);
+  const ir = parseFloat(document.getElementById('romIrInput')?.value);
+  const oEr = parseFloat(document.getElementById('romOppErInput')?.value);
+  const oIr = parseFloat(document.getElementById('romOppIrInput')?.value);
+  const tEl = document.getElementById('prevRomTrom');
+  const dEl = document.getElementById('prevRomDiff');
+  if (Number.isFinite(er) && Number.isFinite(ir)) {
+    const trom = er + ir;
+    tEl.textContent = `${trom.toFixed(1)}°`;
+    if (Number.isFinite(oEr) && Number.isFinite(oIr)) {
+      const diff = trom - (oEr + oIr);
+      dEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)}° ${Math.abs(diff) > 5 ? '(逾 5° 注意)' : '(對稱良好)'}`;
+    } else dEl.textContent = '未填對側';
+  } else {
+    tEl.textContent = '--'; dEl.textContent = '--';
+  }
+}
+
+function openRomModal(editId) {
+  syncSharedPlayerSelectors();
+  const modal = document.getElementById('romModal');
+  const rec = editId ? (window.romRecords || []).find(r => r.id === editId) : null;
+  document.getElementById('romEditId').value = rec ? rec.id : '';
+  document.getElementById('romNameInput').value = rec ? rec.name : '';
+  document.getElementById('romTierInput').value = rec ? getPlayerTier(rec.name, rec.tier) : (window.appState.mobTierView === '2軍' ? '2軍' : '1軍');
+  document.getElementById('romDateInput').value = rec ? rec.date : new Date().toISOString().slice(0, 10);
+  document.getElementById('romErInput').value = rec ? rec.er : '';
+  document.getElementById('romIrInput').value = rec ? rec.ir : '';
+  document.getElementById('romOppErInput').value = rec && rec.oppEr != null ? rec.oppEr : '';
+  document.getElementById('romOppIrInput').value = rec && rec.oppIr != null ? rec.oppIr : '';
+  document.getElementById('romNotesInput').value = rec ? (rec.notes || '') : '';
+  updateRomModalPreview();
+  modal.classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+function closeRomModal() { document.getElementById('romModal').classList.add('hidden'); }
+
+function saveRomRecord(e) {
+  e.preventDefault();
+  const name = cleanPlayerName(document.getElementById('romNameInput').value);
+  const tier = normalizeTier(document.getElementById('romTierInput').value);
+  const date = document.getElementById('romDateInput').value;
+  const er = parseFloat(document.getElementById('romErInput').value);
+  const ir = parseFloat(document.getElementById('romIrInput').value);
+  const oppEr = finiteOrNull(document.getElementById('romOppErInput').value);
+  const oppIr = finiteOrNull(document.getElementById('romOppIrInput').value);
+  const notes = document.getElementById('romNotesInput').value.trim();
+  if (!name || !date || !Number.isFinite(er) || !Number.isFinite(ir)) return showToast('請完整填寫姓名與內外旋角度');
+  const id = document.getElementById('romEditId').value || `rom_${date}_${name}`;
+  const obj = { id, name, tier, date, device: 'manual', er, ir, oppEr, oppIr, notes, sourceFile: '手動登錄' };
+  const idx = (window.romRecords || []).findIndex(r => r.id === id);
+  if (idx >= 0) window.romRecords[idx] = obj;
+  else window.romRecords.push(obj);
+  if (!window.teamPlayers[name]) window.teamPlayers[name] = { name, tier, jersey: '', role: '野手', pos: '', gender: '男', hand: 'R', bats: 'R', height: '', weight: '' };
+  else window.teamPlayers[name].tier = tier;
+  persistCloud('romRecords', window.romRecords);
+  persistCloud('teamPlayers', window.teamPlayers);
+  closeRomModal();
+  refreshCurrentTab();
+  showToast(`已儲存【${tierLabel(tier)}】${name} 肩關節活動度紀錄`);
+}
+
+function deleteRomRecord(id) {
+  if (!confirm('確定刪除此筆肩關節活動度紀錄？')) return;
+  window.romRecords = (window.romRecords || []).filter(r => r.id !== id);
+  persistCloud('romRecords', window.romRecords);
+  refreshCurrentTab();
+  showToast('已刪除活動度紀錄');
+}
+
+function openBcModal(editId) {
+  syncSharedPlayerSelectors();
+  const modal = document.getElementById('bcModal');
+  const rec = editId ? (window.bodyCompRecords || []).find(r => r.id === editId) : null;
+  document.getElementById('bcEditId').value = rec ? rec.id : '';
+  document.getElementById('bcNameInput').value = rec ? rec.name : '';
+  document.getElementById('bcTierInput').value = rec ? getPlayerTier(rec.name, rec.tier) : (window.appState.mobTierView === '2軍' ? '2軍' : '1軍');
+  document.getElementById('bcDateInput').value = rec ? rec.date : new Date().toISOString().slice(0, 10);
+  document.getElementById('bcWeightInput').value = rec && rec.weight != null ? rec.weight : '';
+  document.getElementById('bcFatInput').value = rec && rec.bodyFat != null ? rec.bodyFat : '';
+  document.getElementById('bcMuscleInput').value = rec && rec.muscle != null ? rec.muscle : '';
+  document.getElementById('bcWaterInput').value = rec && rec.water != null ? rec.water : '';
+  document.getElementById('bcHeightInput').value = rec && rec.height != null ? rec.height : '';
+  modal.classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+function closeBcModal() { document.getElementById('bcModal').classList.add('hidden'); }
+
+function saveBcRecord(e) {
+  e.preventDefault();
+  const name = cleanPlayerName(document.getElementById('bcNameInput').value);
+  const tier = normalizeTier(document.getElementById('bcTierInput').value);
+  const date = document.getElementById('bcDateInput').value;
+  const weight = finiteOrNull(document.getElementById('bcWeightInput').value);
+  const bodyFat = finiteOrNull(document.getElementById('bcFatInput').value);
+  const muscle = finiteOrNull(document.getElementById('bcMuscleInput').value);
+  const water = finiteOrNull(document.getElementById('bcWaterInput').value);
+  const height = finiteOrNull(document.getElementById('bcHeightInput').value);
+  if (!name || !date || weight == null) return showToast('請填寫姓名、日期與體重');
+  const id = document.getElementById('bcEditId').value || `bc_${date}_${name}`;
+  const obj = { id, name, tier, date, weight, bodyFat, water, muscle, height, sourceFile: '手動登錄' };
+  const idx = (window.bodyCompRecords || []).findIndex(r => r.id === id);
+  if (idx >= 0) window.bodyCompRecords[idx] = obj;
+  else window.bodyCompRecords.push(obj);
+  persistCloud('bodyCompRecords', window.bodyCompRecords);
+  closeBcModal();
+  refreshCurrentTab();
+  showToast(`已儲存 ${name} 體重體脂紀錄`);
+}
+
+function deleteBcRecord(id) {
+  if (!confirm('確定刪除此筆體重體脂紀錄？')) return;
+  window.bodyCompRecords = (window.bodyCompRecords || []).filter(r => r.id !== id);
+  persistCloud('bodyCompRecords', window.bodyCompRecords);
+  refreshCurrentTab();
+  showToast('已刪除體組紀錄');
+}
+
+function downloadMobilityTemplateXlsx() {
+  if (typeof XLSX === 'undefined') return showToast('Excel 元件尚未載入');
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.aoa_to_sheet([
+    ['2026/12/30  point-go 测量（仰躺固定肩胛）'],
+    ['姓名', '肩外旋', '肩内旋', '非投掷手外旋', '非投掷手内旋', '备注'],
+    ['範例球員A', 124, 74, 116, 82, '雙側 TROM 均為 198°'],
+    ['範例球員B', 92, 68, 112, 76, '外旋與內旋皆偏緊']
+  ]);
+  const ws2 = XLSX.utils.aoa_to_sheet([
+    ['2026/12/30  point-go 测量（仰躺固定肩胛）'],
+    ['姓名', '肩外旋', '肩内旋', '非投掷手外旋', '非投掷手内旋', '备注'],
+    ['範例二軍C', 132, 78, 122, 86, '標準理想型']
+  ]);
+  const ws3 = XLSX.utils.aoa_to_sheet([
+    ['姓名', '时间', '体重kg', '体脂率（非必选）', '水份含量（非必选）', '肌肉重量（非必选）', '身高（非必选）'],
+    ['範例球員A', '2026-12-30', 82.5, 0.142, 0.648, 57.2, 183]
+  ]);
+  XLSX.utils.book_append_sheet(wb, ws1, '活动度 -1');
+  XLSX.utils.book_append_sheet(wb, ws2, '活动度-2');
+  XLSX.utils.book_append_sheet(wb, ws3, '体重体脂');
+  XLSX.writeFile(wb, '江蘇鉅馬_肩內外旋與體組標準範本.xlsx');
+}
+
+function exportMobilityCSV() {
+  const rows = getLatestRomSummaries(document.getElementById('mobDateFilter')?.value || 'ALL', window.appState.mobTierView || 'ALL', document.getElementById('mobRoleFilter')?.value || 'ALL');
+  if (!rows.length) return showToast('目前無活動度紀錄可匯出');
+  const out = rows.map(r => ({
+    層級: tierLabel(r.tier), 球員: r.name, 日期: r.date,
+    肩外旋ER: r.er, 肩內旋IR: r.ir, 總活動度TROM: r.trom,
+    對側外旋: r.oppEr ?? '', 對側內旋: r.oppIr ?? '',
+    雙側TROM差: r.tromDiff != null ? r.tromDiff.toFixed(1) : '',
+    防護分群: r.groupLabel, 教練與防護建議: r.advice
+  }));
+  const csv = Papa.unparse(out);
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `江蘇鉅馬_肩關節活動度防護報表_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+}
+
+/* ===== MODULE 3.2: VBT BARBELL VELOCITY & FATIGUE MONITOR ENGINE ===== */
+function setAthSubView(sub, save = true) {
+  const next = sub === 'vbt' ? 'vbt' : 'jump';
+  window.appState.athSubView = next;
+  if (save) localStorage.setItem(LS_PREFIX + 'ath_view', next);
+  const jWs = document.getElementById('athJumpWorkspace');
+  const vWs = document.getElementById('athVbtWorkspace');
+  const jAct = document.getElementById('athJumpActions');
+  const vAct = document.getElementById('athVbtActions');
+  const jBtn = document.getElementById('athSubJumpBtn');
+  const vBtn = document.getElementById('athSubVbtBtn');
+  if (jWs) jWs.classList.toggle('hidden', next !== 'jump');
+  if (vWs) vWs.classList.toggle('hidden', next !== 'vbt');
+  if (jAct) jAct.classList.toggle('hidden', next !== 'jump');
+  if (vAct) vAct.classList.toggle('hidden', next !== 'vbt');
+  if (jBtn) jBtn.classList.toggle('active', next === 'jump');
+  if (vBtn) vBtn.classList.toggle('active', next === 'vbt');
+
+  const kEl = document.getElementById('athPageKicker');
+  const tEl = document.getElementById('athPageTitle');
+  const sEl = document.getElementById('athPageSub');
+  if (next === 'vbt') {
+    if (kEl) kEl.textContent = 'VELOCITY-BASED TRAINING (VBT) · BARBELL SPEED & FATIGUE';
+    if (tEl) tEl.textContent = 'VBT 槓鈴速度與重訓疲勞監控';
+    if (sEl) sEl.textContent = '自動排除 Test 測試帳號與極端誤觸，監控均速、組內速度流失（>20% 過載提醒）、行程縮水與觸胸反彈借力，並提供個人化配重微調建議。';
+    renderVbtDashboard();
+    requestAnimationFrame(resizeVbtPlots);
+  } else {
+    if (kEl) kEl.textContent = 'POWER-TO-SWING CORRELATION · CMJ / SJ / AJ & VBT';
+    if (tEl) tEl.textContent = '體能爆發力與揮棒速度關聯儀表板';
+    if (sEl) sEl.textContent = '追蹤下肢肌力（SJ）、牽張彈性（CMJ）、全身協同擺臂（AJ）與揮棒速度之轉換效率，找出每位打者的訓練突破口。';
+    renderAthleticDashboard();
+    requestAnimationFrame(resizeAthleticPlots);
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function getVbtMetaStore() {
+  if (!window.vbtMeta) return { '1軍': null, '2軍': null };
+  if ('1軍' in window.vbtMeta || '2軍' in window.vbtMeta) return window.vbtMeta;
+  return { '1軍': window.vbtMeta, '2軍': null };
+}
+
+function setVbtTierView(tier) {
+  window.appState.vbtTierView = tier === '1軍' || tier === '2軍' ? tier : 'ALL';
+  document.querySelectorAll('#vbtTierSeg button').forEach(btn => {
+    const t = btn.dataset.vbtTier;
+    btn.classList.remove('active', 'all', 't1', 't2');
+    if (t === window.appState.vbtTierView) {
+      btn.classList.add('active', t === '1軍' ? 't1' : t === '2軍' ? 't2' : 'all');
+    }
+  });
+  renderVbtDashboard();
+}
+
+function triggerVbtXlsxImport(tier) {
+  window.appState.vbtImportTier = normalizeTier(tier || '1軍');
+  const inp = document.getElementById('vbtXlsxInput');
+  if (inp) inp.click();
+}
+
+function bindVbtDrop() {
+  [['vbtDropZone1', '1軍'], ['vbtDropZone2', '2軍']].forEach(([id, tier]) => {
+    const zone = document.getElementById(id);
+    if (!zone || zone._bound) return;
+    zone._bound = true;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-hot'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-hot'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag-hot');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) processVbtWorkbookFile(file, tier);
+    });
+  });
+}
+
+function importVbtXlsx(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  processVbtWorkbookFile(file, window.appState.vbtImportTier || '1軍');
+  e.target.value = '';
+}
+
+function isTestAthleteName(rawName) {
+  const s = String(rawName || '').trim();
+  return /^(test|sample|demo)\s*\d*$/i.test(s) || /^測試|^测试/.test(s);
+}
+
+function parseVbtRows(rows, sourceFile, targetTier) {
+  const impTier = normalizeTier(targetTier || '1軍');
+  const rawList = [];
+  rows.forEach((row, idx) => {
+    const rawName = getCol(row, ['Athlete', 'Name', 'Player', '姓名', '球員']);
+    const name = cleanPlayerName(rawName);
+    if (!name) return;
+    const avgVel = finiteOrNull(getCol(row, ['Avg Velocity (m/s)', 'Avg Velocity', 'Mean Velocity', '平均速度']));
+    if (avgVel == null) return;
+    const date = formatExcelDate(getCol(row, ['Date', '日期']));
+    const time = formatExcelTime(getCol(row, ['Time', '時間']));
+    const exercise = String(getCol(row, ['Exercise', '動作', '項目']) || 'Bench Press').trim();
+    const setNo = parseInt(getCol(row, ['Set #', 'Set', '組別']), 10) || 1;
+    const repNo = parseInt(getCol(row, ['Rep #', 'Rep', '次數']), 10) || (idx + 1);
+    const load = finiteOrNull(getCol(row, ['Load (kg)', 'Load', '負重'])) ?? 0;
+    const peakVel = finiteOrNull(getCol(row, ['Peak Velocity (m/s)', 'Peak Velocity', '峰值速度']));
+    const avgPower = finiteOrNull(getCol(row, ['Avg Power (W)', 'Avg Power', '平均功率']));
+    const peakPower = finiteOrNull(getCol(row, ['Peak Power (W)', 'Peak Power', '峰值功率']));
+    const rom = finiteOrNull(getCol(row, ['ROM (cm)', 'ROM', '行程']));
+    const duration = finiteOrNull(getCol(row, ['Duration (s)', 'Duration', '耗時']));
+    const tpv = finiteOrNull(getCol(row, ['TPV (s)', 'TPV']));
+    const eaIndex = finiteOrNull(getCol(row, ['EA Index', 'EA']));
+    const targetMin = finiteOrNull(getCol(row, ['Target Min']));
+    const targetMax = finiteOrNull(getCol(row, ['Target Max']));
+    const setNote = String(getCol(row, ['Set Note', 'Note', '備註']) || '').trim();
+    const isTest = isTestAthleteName(rawName);
+
+    const isGlitch = avgVel <= 0.05 || (avgVel < 0.18 && duration != null && duration >= 2.0);
+    const isBounce = !isGlitch && ((tpv != null && tpv <= 0.12 && avgVel < 0.90) || (eaIndex != null && eaIndex >= 4.0 && avgVel < 0.90));
+
+    rawList.push({
+      id: `vbt_${date}_${time.replace(':', '')}_${name}_${exercise}_L${load}_S${setNo}_R${repNo}`,
+      name, rawName: String(rawName || '').trim(),
+      tier: impTier, date, time, exercise, load, setNo, repNo,
+      avgVel: Number(avgVel.toFixed(2)),
+      peakVel: peakVel != null ? Number(peakVel.toFixed(2)) : null,
+      avgPower: avgPower != null ? Math.round(avgPower) : null,
+      peakPower: peakPower != null ? Math.round(peakPower) : null,
+      rom: rom != null ? Number(rom.toFixed(1)) : null,
+      duration: duration != null ? Number(duration.toFixed(2)) : null,
+      tpv: tpv != null ? Number(tpv.toFixed(2)) : null,
+      eaIndex: eaIndex != null ? Number(eaIndex.toFixed(2)) : null,
+      targetMin, targetMax, setNote,
+      isTest, isGlitch, isBounce, isShortRom: false,
+      sourceFile: sourceFile || ''
+    });
+
+    if (!isTest) {
+      if (!window.teamPlayers[name]) {
+        window.teamPlayers[name] = { name, tier: impTier, jersey: '', role: '野手', pos: '', gender: '男', hand: 'R', bats: 'R', height: '', weight: '' };
+      } else {
+        window.teamPlayers[name].tier = impTier;
+      }
+    }
+  });
+
+  // Compute athlete x exercise median ROM to accurately flag ROM shrinkage (>20% drop or <32cm)
+  const romBuckets = new Map();
+  rawList.forEach(r => {
+    if (r.isTest || r.isGlitch || r.rom == null || r.rom <= 0) return;
+    const k = `${r.name}||${r.exercise}`;
+    if (!romBuckets.has(k)) romBuckets.set(k, []);
+    romBuckets.get(k).push(r.rom);
+  });
+  const romMedians = new Map();
+  romBuckets.forEach((vals, k) => {
+    const s = vals.slice().sort((a, b) => a - b);
+    romMedians.set(k, s[Math.floor(s.length / 2)]);
+  });
+  rawList.forEach(r => {
+    if (r.rom == null || r.isTest || r.isGlitch) return;
+    const med = romMedians.get(`${r.name}||${r.exercise}`);
+    if (r.rom < 32 || (med != null && med >= 34 && r.rom < med * 0.80)) {
+      r.isShortRom = true;
+    }
+  });
+
+  return rawList;
+}
+
+function processVbtWorkbookFile(file, targetTier) {
+  const impTier = normalizeTier(targetTier || '1軍');
+  if (/\.csv$/i.test(file.name)) {
+    Papa.parse(file, {
+      header: true, dynamicTyping: true, skipEmptyLines: true,
+      complete: (res) => {
+        const parsed = parseVbtRows(res.data || [], file.name, impTier);
+        commitImportedVbt(file.name, parsed, { Velocity: (res.data || []).length }, impTier);
+      }
+    });
+    return;
+  }
+  if (typeof XLSX === 'undefined') return showToast('Excel 解析元件 (SheetJS) 尚未載入，請重新整理');
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+      const sheetCounts = {};
+      let velRows = [];
+      wb.SheetNames.forEach(sn => {
+        const ws = wb.Sheets[sn];
+        const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        sheetCounts[sn] = rows.length;
+        if (/^velocity$/i.test(sn.trim()) || (wb.SheetNames.length === 1 && rows.length && ('Avg Velocity (m/s)' in rows[0] || 'Avg Power (W)' in rows[0]))) {
+          velRows = velRows.concat(rows);
+        }
+      });
+      if (!velRows.length) return showToast('檔案中未偵測到有資料的 Velocity（槓鈴速度）工作表');
+      const parsed = parseVbtRows(velRows, file.name, impTier);
+      commitImportedVbt(file.name, parsed, sheetCounts, impTier);
+    } catch (err) {
+      console.error('VBT XLSX parse error:', err);
+      showToast('解析 VBT Excel 失敗：' + (err?.message || err));
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function commitImportedVbt(fileName, parsed, sheetCounts, impTier) {
+  const byId = new Map((window.vbtRecords || []).map(r => [r.id, r]));
+  parsed.forEach(r => byId.set(r.id, r));
+  window.vbtRecords = [...byId.values()];
+
+  const store = getVbtMetaStore();
+  store[impTier] = {
+    fileName,
+    importedAt: new Date().toLocaleString('zh-TW'),
+    sheetCounts
+  };
+  window.vbtMeta = store;
+
+  persistCloud('vbtRecords', window.vbtRecords);
+  persistCloud('vbtMeta', window.vbtMeta);
+  persistCloud('teamPlayers', window.teamPlayers);
+
+  const testCnt = parsed.filter(r => r.isTest).length;
+  const realCnt = parsed.length - testCnt;
+  const realNames = new Set(parsed.filter(r => !r.isTest).map(r => r.name)).size;
+  refreshCurrentTab();
+  showToast(`已匯入【${tierLabel(impTier)}】${fileName}：${realNames} 位球員、${realCnt} 次動作${testCnt ? `（已自動隔離測試帳號 ${testCnt} 筆）` : ''}`);
+}
+
+function syncParsedVelocityToVbt() {
+  const store = getTierMetaStore();
+  let totalAdded = 0;
+  ['1軍', '2軍'].forEach(tier => {
+    const extras = (store[tier] && store[tier].extraSheets) || {};
+    const velRows = extras['Velocity'] || extras['velocity'] || [];
+    if (!velRows.length) return;
+    const parsed = parseVbtRows(velRows, store[tier]?.fileName || '多表同步', tier);
+    const byId = new Map((window.vbtRecords || []).map(r => [r.id, r]));
+    parsed.forEach(r => byId.set(r.id, r));
+    window.vbtRecords = [...byId.values()];
+    const vStore = getVbtMetaStore();
+    vStore[tier] = { fileName: store[tier]?.fileName || '由多表同步', importedAt: new Date().toLocaleString('zh-TW'), sheetCounts: { Velocity: velRows.length } };
+    window.vbtMeta = vStore;
+    totalAdded += parsed.filter(r => !r.isTest).length;
+  });
+  if (!totalAdded) return showToast('目前沒有可同步的 Velocity 資料');
+  persistCloud('vbtRecords', window.vbtRecords);
+  persistCloud('vbtMeta', window.vbtMeta);
+  persistCloud('teamPlayers', window.teamPlayers);
+  window.appState.athSubView = 'vbt';
+  localStorage.setItem(LS_PREFIX + 'ath_view', 'vbt');
+  switchTab('athletic');
+  showToast(`已同步 ${totalAdded} 次 VBT 槓鈴速度紀錄並切換至 VBT 監控頁`);
+}
+
+function classifyVbtAthlete(s) {
+  const load = Number(s.load) || 0;
+  const mv = s.meanAvgVel;
+  const vl = s.meanVL;
+  let zone = 'strength', zoneLabel = '標準肌力區 (75–82% 1RM)', zoneCls = 'mint';
+  let advice = '負荷配比理想，維持目前重量並持續監控動作全程穩定度。';
+
+  if (mv >= 0.60) {
+    zone = 'power'; zoneLabel = '輕鬆爆發區 (65–72% 1RM)'; zoneCls = 'good';
+    advice = load > 0
+      ? `均速達 ${mv.toFixed(2)} m/s 表現游刃有餘；若課表目標為最大肌力，建議往上加至 ${load + 10}–${load + 15} kg；若目標為爆發速度則可維持。`
+      : '均速超過 0.60 m/s 屬速度力量區，若目標為最大肌力可適度增加 10–15 kg 負重。';
+  } else if (mv < 0.35 || (vl != null && vl >= 25)) {
+    zone = 'overload'; zoneLabel = '明顯超重 / 疲勞過載'; zoneCls = 'bad';
+    advice = load > 20
+      ? `均速偏慢（${mv.toFixed(2)} m/s）且組內速降達 ${vl != null ? vl.toFixed(1) + '%' : '高標'}，建議減重至 ${Math.max(20, load - 15)}–${Math.max(25, load - 10)} kg，把均速拉回 0.48 m/s 以上避免動作變形。`
+      : '目前負重接近極限且疲勞度高，建議減輕負重 10–15% 以恢復向心速度與動作全程品質。';
+  } else if (mv < 0.45 || (vl != null && vl >= 20)) {
+    zone = 'heavy'; zoneLabel = '高負荷區 (84–90% 1RM)'; zoneCls = 'warn';
+    advice = (vl != null && vl >= 20)
+      ? `組內速度流失達 ${vl.toFixed(1)}%（逾 20% 門檻），建議略減 ${load > 15 ? '5–10 kg' : '5–10%'} 或拉長組間休息，避免累積過多疲勞。`
+      : '落於高強度肌力區，組內控制尚可；留意末下動作完整性與離心控制。';
+  }
+
+  const tips = [];
+  if (s.shortRomCount > 0) tips.push(`行程縮水 ${s.shortRomCount} 下（最低 ${s.minRom.toFixed(1)}cm），請確保觸胸全程完成`);
+  if (s.bounceCount >= 3) tips.push(`多達 ${s.bounceCount}/${s.repsCount} 下疑撞胸反彈（TPV≤0.12s），建議離心控制並輕觸胸停頓 0.5 秒再推`);
+  else if (s.bounceCount > 0) tips.push(`偵測 ${s.bounceCount} 下疑反彈借力`);
+  if (s.glitchCount > 0) tips.push(`含 ${s.glitchCount} 筆疑誤觸/異常中斷已隔離`);
+
+  return {
+    ...s,
+    zone, zoneLabel, zoneCls,
+    advice: tips.length ? `${advice}｜${tips.join('；')}。` : advice
+  };
+}
+
+function getVbtAthleteSummaries(dateFilter = 'ALL', tierFilter = 'ALL', exFilter = 'ALL', loadFilter = 'ALL', autoClean = true) {
+  let rows = (window.vbtRecords || []).map(r => ({ ...r, tier: getPlayerTier(r.name, r.tier) }));
+  if (autoClean) rows = rows.filter(r => !r.isTest);
+  if (dateFilter && dateFilter !== 'ALL') rows = rows.filter(r => r.date === dateFilter);
+  if (tierFilter && tierFilter !== 'ALL') rows = rows.filter(r => r.tier === tierFilter);
+  if (exFilter && exFilter !== 'ALL') rows = rows.filter(r => r.exercise === exFilter);
+  if (loadFilter && loadFilter !== 'ALL') rows = rows.filter(r => String(r.load) === String(loadFilter));
+
+  const byAth = new Map();
+  rows.forEach(r => {
+    if (!byAth.has(r.name)) byAth.set(r.name, []);
+    byAth.get(r.name).push(r);
+  });
+
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  const out = [];
+  byAth.forEach((allArr, name) => {
+    const glitchCount = allArr.filter(x => x.isGlitch).length;
+    const arr = autoClean ? allArr.filter(x => !x.isGlitch) : allArr;
+    if (!arr.length) return;
+
+    // Group by date + exercise + load + setNo to compute within-set velocity loss
+    const setMap = new Map();
+    arr.forEach(x => {
+      const k = `${x.date}||${x.exercise}||${x.load}||${x.setNo}`;
+      if (!setMap.has(k)) setMap.set(k, []);
+      setMap.get(k).push(x);
+    });
+    const setVls = [];
+    setMap.forEach(sArr => {
+      sArr.sort((a, b) => a.repNo - b.repNo);
+      if (sArr.length >= 2) {
+        const vmax = Math.max(...sArr.map(z => z.avgVel));
+        const vlast = sArr[sArr.length - 1].avgVel;
+        if (vmax > 0) setVls.push(Math.max(0, ((vmax - vlast) / vmax) * 100));
+      }
+    });
+
+    const avs = arr.map(x => x.avgVel).filter(Number.isFinite);
+    const pvs = arr.map(x => x.peakVel).filter(Number.isFinite);
+    const aps = arr.map(x => x.avgPower).filter(Number.isFinite);
+    const pps = arr.map(x => x.peakPower).filter(Number.isFinite);
+    const roms = arr.map(x => x.rom).filter(Number.isFinite);
+    const latest = arr.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
+
+    out.push(classifyVbtAthlete({
+      name,
+      tier: latest.tier,
+      date: latest.date,
+      exercise: latest.exercise,
+      load: latest.load,
+      setsCount: setMap.size,
+      repsCount: arr.length,
+      bestAvgVel: Math.max(...avs),
+      meanAvgVel: avg(avs),
+      minAvgVel: Math.min(...avs),
+      maxPeakVel: pvs.length ? Math.max(...pvs) : null,
+      meanPower: avg(aps),
+      maxAvgPower: aps.length ? Math.max(...aps) : null,
+      maxPeakPower: pps.length ? Math.max(...pps) : null,
+      meanVL: setVls.length ? avg(setVls) : null,
+      maxVL: setVls.length ? Math.max(...setVls) : null,
+      meanRom: avg(roms),
+      minRom: roms.length ? Math.min(...roms) : null,
+      maxRom: roms.length ? Math.max(...roms) : null,
+      shortRomCount: arr.filter(x => x.isShortRom).length,
+      bounceCount: arr.filter(x => x.isBounce).length,
+      glitchCount
+    }));
+  });
+
+  out.sort((a, b) => (b.meanAvgVel || 0) - (a.meanAvgVel || 0));
+  return out;
+}
+
+function resizeVbtPlots() {
+  ['vbtQuadPlot', 'vbtRankPlot', 'vbtSetTrendPlot'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.data && window.Plotly) Plotly.Plots.resize(el);
+  });
+}
+
+function renderVbtDashboard() {
+  bindVbtDrop();
+  const tierView = window.appState.vbtTierView || 'ALL';
+  const autoClean = document.getElementById('vbtAutoCleanChk')?.checked !== false;
+  const colorMode = document.getElementById('vbtColorMode')?.value || 'zone';
+  const rankMetric = document.getElementById('vbtRankMetric')?.value || 'meanAvgVel';
+  const exSel = document.getElementById('vbtExFilter');
+  const loadSel = document.getElementById('vbtLoadFilter');
+  const dateSel = document.getElementById('vbtDateFilter');
+  const hiSel = document.getElementById('vbtHighlightSel');
+  const detSel = document.getElementById('vbtDetailPlayerSel');
+
+  const allRaw = (window.vbtRecords || []).map(r => ({ ...r, tier: getPlayerTier(r.name, r.tier) }));
+  const store = getVbtMetaStore();
+  [['1軍', 'vbtMeta1', 'vbtPills1'], ['2軍', 'vbtMeta2', 'vbtPills2']].forEach(([tier, mId, pId]) => {
+    const m = store[tier], mEl = document.getElementById(mId), pEl = document.getElementById(pId);
+    const tRows = allRaw.filter(r => r.tier === tier && !r.isTest);
+    const tAth = new Set(tRows.map(r => r.name)).size;
+    if (m && mEl) {
+      mEl.innerHTML = `已匯入：<b>${escHtml(m.fileName)}</b>（${escHtml(m.importedAt)}）· 實測 <b>${tAth} 人 / ${tRows.length} 下</b>`;
+      if (pEl) {
+        const sc = m.sheetCounts || {};
+        pEl.innerHTML = Object.keys(sc).filter(k => sc[k] > 0).map(sn => `<span class="badge good">${escHtml(sn)}: ${sc[sn]}列✓</span>`).join('');
+      }
+    } else if (mEl) {
+      mEl.innerHTML = tier === '1軍'
+        ? (tAth ? `目前含一軍 <b>${tAth} 人 / ${tRows.length} 下</b>` : '直接拖曳 <code>exported_data_team_*.xlsx</code> 至此匯入，自動讀取 <code>Velocity</code> 工作表、排除 <code>Test</code> 測試帳號並標記一軍。')
+        : (tAth ? `目前含二軍 <b>${tAth} 人 / ${tRows.length} 下</b>` : '拖曳二軍槓鈴速度 Excel 至此匯入，即可與一軍進行同框配重與疲勞對照分析。');
+      if (pEl) pEl.innerHTML = '';
+    }
+  });
+
+  // Sync dynamic dropdowns
+  const realPool = autoClean ? allRaw.filter(r => !r.isTest) : allRaw;
+  const exList = [...new Set(realPool.map(r => r.exercise).filter(Boolean))].sort();
+  if (exSel) {
+    const prev = exSel.value;
+    exSel.innerHTML = '<option value="ALL">全部動作</option>' + exList.map(x => `<option value="${escHtml(x)}">${escHtml(x)}</option>`).join('');
+    if (exList.includes(prev)) exSel.value = prev;
+  }
+  const exFilter = exSel ? exSel.value : 'ALL';
+
+  const loadList = [...new Set(realPool.map(r => r.load).filter(Number.isFinite))].sort((a, b) => a - b);
+  if (loadSel) {
+    const prev = loadSel.value;
+    loadSel.innerHTML = '<option value="ALL">全部負重</option>' + loadList.map(x => `<option value="${x}">${x} kg</option>`).join('');
+    if (loadList.map(String).includes(prev)) loadSel.value = prev;
+  }
+  const loadFilter = loadSel ? loadSel.value : 'ALL';
+
+  const dateList = [...new Set(realPool.map(r => r.date).filter(Boolean))].sort().reverse();
+  if (dateSel) {
+    const prev = dateSel.value;
+    dateSel.innerHTML = `<option value="ALL">全部日期 (${dateList.length} 天)</option>` + dateList.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
+    if (dateList.includes(prev)) dateSel.value = prev;
+  }
+  const dateFilter = dateSel ? dateSel.value : 'ALL';
+
+  const allTierSummaries = getVbtAthleteSummaries(dateFilter, 'ALL', exFilter, loadFilter, autoClean);
+  const t1Cnt = allTierSummaries.filter(s => s.tier === '1軍').length;
+  const t2Cnt = allTierSummaries.filter(s => s.tier === '2軍').length;
+  const badge = document.getElementById('vbtTierCountBadge');
+  if (badge) badge.textContent = `一軍 ${t1Cnt} 人 · 二軍 ${t2Cnt} 人`;
+
+  const summaries = tierView === 'ALL' ? allTierSummaries : getVbtAthleteSummaries(dateFilter, tierView, exFilter, loadFilter, autoClean);
+  const names = summaries.map(s => s.name);
+
+  if (hiSel) {
+    const prev = hiSel.value;
+    hiSel.innerHTML = '<option value="">不特別標示</option>' + summaries.map(s => `<option value="${escHtml(s.name)}">[${tierLabel(s.tier)}] ${escHtml(s.name)}</option>`).join('');
+    if (names.includes(prev)) hiSel.value = prev;
+  }
+  const hiName = hiSel ? hiSel.value : '';
+
+  if (detSel) {
+    const prev = detSel.value;
+    detSel.innerHTML = names.length
+      ? summaries.map(s => `<option value="${escHtml(s.name)}">[${tierLabel(s.tier)}] ${escHtml(s.name)} (${s.meanAvgVel.toFixed(2)} m/s)</option>`).join('')
+      : '<option value="">尚無球員</option>';
+    if (names.includes(prev)) detSel.value = prev;
+    else if (hiName && names.includes(hiName)) detSel.value = hiName;
+  }
+
+  // Scoped raw rows for KPI & quality checks
+  const scopedAll = allRaw.filter(r =>
+    (dateFilter === 'ALL' || r.date === dateFilter) &&
+    (tierView === 'ALL' || r.tier === tierView) &&
+    (exFilter === 'ALL' || r.exercise === exFilter) &&
+    (loadFilter === 'ALL' || String(r.load) === String(loadFilter))
+  );
+  const testRows = scopedAll.filter(r => r.isTest);
+  const glitchRows = scopedAll.filter(r => !r.isTest && r.isGlitch);
+  const activeRows = autoClean ? scopedAll.filter(r => !r.isTest && !r.isGlitch) : scopedAll;
+
+  // Quality & Machine Calibration Advisory Banner
+  const qBanner = document.getElementById('vbtQualityBanner');
+  if (qBanner) {
+    const notes = [];
+    if (testRows.length) notes.push(`<span class="badge">已隔離測試帳號：${[...new Set(testRows.map(x => x.rawName))].join('、')} (${testRows.length} 筆)</span>`);
+    if (glitchRows.length) notes.push(`<span class="badge bad">疑感測器誤觸/中斷 ${glitchRows.length} 筆（${glitchRows.map(x => escHtml(x.name) + ' S' + x.setNo + 'R' + x.repNo + ' ' + x.avgVel + 'm/s').join('、')}）</span>`);
+    const shortAthletes = summaries.filter(s => s.shortRomCount > 0);
+    if (shortAthletes.length) notes.push(`<span class="badge warn">行程縮水 ${shortAthletes.length} 人（${shortAthletes.map(x => escHtml(x.name) + ' ' + x.minRom.toFixed(0) + 'cm').join('、')}）</span>`);
+    const bounceAthletes = summaries.filter(s => s.bounceCount >= 2);
+    if (bounceAthletes.length) notes.push(`<span class="badge brand">疑觸胸反彈借力 ${bounceAthletes.length} 人（${bounceAthletes.map(x => escHtml(x.name) + ' ' + x.bounceCount + '下').join('、')}）</span>`);
+    const tMins = activeRows.map(r => r.targetMin).filter(Number.isFinite);
+    const hitCnt = activeRows.filter(r => r.targetMin != null && r.avgVel >= r.targetMin).length;
+    if (tMins.length && Math.min(...tMins) >= 0.90 && hitCnt === 0) {
+      notes.push(`<span class="badge mint">機台設定提醒：目標速度設為 ${Math.min(...tMins).toFixed(2)}–${Math.max(...activeRows.map(r => r.targetMax || 0)).toFixed(2)} m/s 導致全隊 0% 達標，重負荷肌力建議改設 0.50–0.75 m/s</span>`);
+    }
+    if (notes.length) {
+      qBanner.classList.remove('hidden');
+      qBanner.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><strong style="font-size:13px;color:var(--warn);">⚡ VBT 現場品質與動作代償自動診斷：</strong>${notes.join('')}</div>`;
+    } else qBanner.classList.add('hidden');
+  }
+
+  // KPI Strip
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  document.getElementById('vbtKpiCount').textContent = summaries.length ? `${summaries.length} / ${activeRows.length}` : '--';
+  document.getElementById('vbtKpiSub').textContent = summaries.length ? `一軍 ${summaries.filter(x => x.tier === '1軍').length} · 二軍 ${summaries.filter(x => x.tier === '2軍').length}` : '等待匯入 VBT 檔案';
+  if (activeRows.length) {
+    const avs = activeRows.map(r => r.avgVel).filter(Number.isFinite);
+    const aps = activeRows.map(r => r.avgPower).filter(Number.isFinite);
+    const roms = activeRows.map(r => r.rom).filter(Number.isFinite);
+    const vls = summaries.map(s => s.meanVL).filter(Number.isFinite);
+    const topV = summaries[0];
+    const overloadCnt = summaries.filter(s => s.meanVL != null && s.meanVL >= 20).length;
+    const shortCnt = activeRows.filter(r => r.isShortRom).length;
+    const bounceCnt = activeRows.filter(r => r.isBounce).length;
+
+    document.getElementById('vbtKpiVel').textContent = `${avg(avs).toFixed(2)} / ${Math.max(...avs).toFixed(2)}`;
+    document.getElementById('vbtKpiVelSub').textContent = `領跑：${topV ? topV.name + ' (' + topV.meanAvgVel.toFixed(2) + ' m/s)' : '--'}`;
+    document.getElementById('vbtKpiPow').textContent = aps.length ? `${Math.round(avg(aps))} / ${Math.max(...aps)}` : '--';
+    document.getElementById('vbtKpiPowSub').textContent = `最高峰功率 ${Math.max(...activeRows.map(r => r.peakPower || 0))} W`;
+    document.getElementById('vbtKpiVl').textContent = vls.length ? `${avg(vls).toFixed(1)}%` : '--';
+    document.getElementById('vbtKpiVlSub').textContent = `組內速降 >20%：${overloadCnt} 人`;
+    document.getElementById('vbtKpiRom').textContent = roms.length ? `${avg(roms).toFixed(1)} cm` : '--';
+    document.getElementById('vbtKpiRomSub').textContent = `縮水提醒：${shortCnt} 下`;
+    document.getElementById('vbtKpiBounce').textContent = `${bounceCnt} 下`;
+    document.getElementById('vbtKpiBounceSub').textContent = `佔比 ${((bounceCnt / activeRows.length) * 100).toFixed(0)}% · TPV ≤ 0.12s`;
+  } else {
+    ['vbtKpiVel', 'vbtKpiPow', 'vbtKpiVl', 'vbtKpiRom', 'vbtKpiBounce'].forEach(id => document.getElementById(id).textContent = '--');
+    document.getElementById('vbtKpiVelSub').textContent = '單位 m/s · 速度領跑者';
+    document.getElementById('vbtKpiPowSub').textContent = '單位 Watt (W)';
+    document.getElementById('vbtKpiVlSub').textContent = '組內速降 >20% 過載觀察';
+    document.getElementById('vbtKpiRomSub').textContent = '全程標準參考 38–47 cm';
+    document.getElementById('vbtKpiBounceSub').textContent = 'TPV ≤ 0.12s 借力提醒';
+  }
+
+  // Plot 1: VBT Velocity x Velocity Loss Quadrant Scatter
+  const tc = themeColors();
+  const qPts = summaries.map(s => ({ ...s, plotVL: s.meanVL != null ? s.meanVL : 0 }));
+  document.getElementById('vbtQuadBadge').textContent = `${tierView === 'ALL' ? '一+二軍對照' : tierLabel(tierView)} · ${qPts.length} 人`;
+  if (!qPts.length) {
+    Plotly.react('vbtQuadPlot', [], {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      annotations: [{ text: '拖曳「exported_data_team_*.xlsx」至上方匯入區，立即啟動 VBT 速度與疲勞監控圖', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 13.5, color: tc.muted } }],
+      xaxis: { visible: false }, yaxis: { visible: false }
+    }, { responsive: true, displayModeBar: false });
+    document.getElementById('vbtZoneGrid').innerHTML = '';
+  } else {
+    const xMin = Math.min(0.22, Math.min(...qPts.map(p => p.meanAvgVel)) - 0.05);
+    const xMax = Math.max(0.76, Math.max(...qPts.map(p => p.meanAvgVel)) + 0.06);
+    const yMax = Math.max(36, Math.max(...qPts.map(p => p.plotVL)) + 6);
+    const zoneCol = { power: tc.good, strength: tc.mint, heavy: tc.warn, overload: tc.bad };
+    const regPts = qPts.filter(p => !hiName || p.name !== hiName);
+    const hiPts = hiName ? qPts.filter(p => p.name === hiName) : [];
+    const hoverTpl = '<b>%{customdata[0]}</b> [%{customdata[1]}]<br>動作 / 負重: %{customdata[2]}<br>平均均速: %{x:.2f} m/s (最佳 %{customdata[3]:.2f})<br>組內速降: %{y:.1f}%<br>平均功率: %{customdata[4]} W<br>區間: %{customdata[5]}<extra></extra>';
+
+    const traces = [];
+    if (colorMode === 'tier') {
+      const p1 = regPts.filter(p => p.tier === '1軍'), p2 = regPts.filter(p => p.tier === '2軍');
+      if (p1.length) traces.push({
+        type: 'scatter', mode: 'markers+text', name: '一軍 (●)',
+        x: p1.map(p => p.meanAvgVel), y: p1.map(p => p.plotVL),
+        text: p1.map(p => p.name), textposition: 'top center', textfont: { color: tc.text, size: 11, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 13, color: '#EE601C', symbol: 'circle', line: { color: tc.bg, width: 2 } },
+        customdata: p1.map(p => [p.name, '一軍', `${p.exercise} ${p.load}kg`, p.bestAvgVel, Math.round(p.meanPower || 0), p.zoneLabel]),
+        hovertemplate: hoverTpl
+      });
+      if (p2.length) traces.push({
+        type: 'scatter', mode: 'markers+text', name: '二軍 (◆)',
+        x: p2.map(p => p.meanAvgVel), y: p2.map(p => p.plotVL),
+        text: p2.map(p => p.name), textposition: 'top center', textfont: { color: tc.light ? '#0284C7' : '#7DD3FC', size: 11, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 13, color: '#38BDF8', symbol: 'diamond', line: { color: tc.bg, width: 2 } },
+        customdata: p2.map(p => [p.name, '二軍', `${p.exercise} ${p.load}kg`, p.bestAvgVel, Math.round(p.meanPower || 0), p.zoneLabel]),
+        hovertemplate: hoverTpl
+      });
+    } else {
+      traces.push({
+        type: 'scatter', mode: 'markers+text', name: '負荷區間',
+        x: regPts.map(p => p.meanAvgVel), y: regPts.map(p => p.plotVL),
+        text: regPts.map(p => p.name), textposition: 'top center', textfont: { color: tc.text, size: 11, family: 'Noto Sans TC, sans-serif' },
+        marker: { size: 13, color: regPts.map(p => zoneCol[p.zone] || tc.mint), symbol: regPts.map(p => p.tier === '2軍' ? 'diamond' : 'circle'), line: { color: tc.bg, width: 2 } },
+        customdata: regPts.map(p => [p.name, tierLabel(p.tier), `${p.exercise} ${p.load}kg`, p.bestAvgVel, Math.round(p.meanPower || 0), p.zoneLabel]),
+        hovertemplate: hoverTpl
+      });
+    }
+    if (hiPts.length) {
+      traces.push({
+        type: 'scatter', mode: 'markers+text', name: `鎖定：${hiName}`,
+        x: hiPts.map(p => p.meanAvgVel), y: hiPts.map(p => p.plotVL),
+        text: hiPts.map(p => `★ ${p.name}`), textposition: 'top center', textfont: { color: tc.warn, size: 13 },
+        marker: { size: 19, color: tc.warn, symbol: 'star', line: { color: '#ffffff', width: 2 } },
+        hovertemplate: '<b>★ %{text}</b><br>均速 %{x:.2f} m/s · 速降 %{y:.1f}%<extra></extra>'
+      });
+    }
+
+    Plotly.react('vbtQuadPlot', traces, {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      font: { color: tc.muted, size: 11, family: 'Noto Sans TC, sans-serif' },
+      margin: { t: 32, r: 22, l: 58, b: 48 },
+      showlegend: colorMode === 'tier',
+      legend: { orientation: 'h', y: 1.10, x: 0, font: { color: tc.text, size: 11 } },
+      xaxis: { title: '平均向心速度 Avg Velocity (m/s) → 越右越輕鬆', range: [xMin, xMax], gridcolor: tc.grid, zeroline: false },
+      yaxis: { title: '組內速度流失 Velocity Loss (%) ↑ 越高越疲勞', range: [-2, yMax], gridcolor: tc.grid, zeroline: false },
+      shapes: [
+        { type: 'rect', x0: xMin, x1: 0.35, y0: -2, y1: yMax, layer: 'below', fillcolor: 'rgba(251,113,133,0.06)', line: { width: 0 } },
+        { type: 'rect', x0: 0.45, x1: 0.60, y0: -2, y1: 20, layer: 'below', fillcolor: 'rgba(142,196,186,0.06)', line: { width: 0 } },
+        { type: 'rect', x0: 0.60, x1: xMax, y0: -2, y1: 20, layer: 'below', fillcolor: 'rgba(52,211,153,0.07)', line: { width: 0 } },
+        { type: 'line', x0: 0.35, x1: 0.35, y0: -2, y1: yMax, line: { color: 'rgba(251,113,133,0.55)', width: 1.4, dash: 'dot' } },
+        { type: 'line', x0: 0.45, x1: 0.45, y0: -2, y1: yMax, line: { color: 'rgba(251,191,36,0.55)', width: 1.4, dash: 'dot' } },
+        { type: 'line', x0: 0.60, x1: 0.60, y0: -2, y1: yMax, line: { color: 'rgba(52,211,153,0.55)', width: 1.4, dash: 'dot' } },
+        { type: 'line', x0: xMin, x1: xMax, y0: 20, y1: 20, line: { color: 'rgba(251,113,133,0.75)', width: 1.8, dash: 'dash' } }
+      ],
+      annotations: [
+        { x: xMin + 0.01, y: yMax - 1, xanchor: 'left', yanchor: 'top', text: '超重區 (<0.35)', showarrow: false, font: { size: 10, color: tc.bad } },
+        { x: 0.525, y: yMax - 1, text: '標準肌力 (0.45–0.60)', showarrow: false, font: { size: 10, color: tc.mint } },
+        { x: xMax - 0.01, y: yMax - 1, xanchor: 'right', yanchor: 'top', text: '輕鬆爆發 (≥0.60)', showarrow: false, font: { size: 10, color: tc.good } },
+        { x: xMax - 0.01, y: 20.8, xanchor: 'right', yanchor: 'bottom', text: '↑ 組內速降 20% 疲勞過載參考線', showarrow: false, font: { size: 10.5, color: tc.bad } }
+      ],
+      hoverlabel: { bgcolor: tc.hoverBg, bordercolor: tc.hoverBorder, font: { color: tc.text, size: 12 } }
+    }, { responsive: true, displayModeBar: false });
+
+    const byZ = { power: [], strength: [], heavy: [], overload: [] };
+    qPts.forEach(p => { if (byZ[p.zone]) byZ[p.zone].push(p); });
+    const mkZ = (cls, title, sub, desc, arr) => `
+      <div class="quad-card ${cls}">
+        <div class="quad-title"><span>${title}</span><span class="badge">${arr.length} 人</span></div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);">${sub}</div>
+        <p class="quad-desc">${desc}</p>
+        <div class="quad-pills">
+          ${arr.length ? arr.map(p => `<button type="button" class="quad-pill" style="border-color:${p.tier === '2軍' ? 'rgba(56,189,248,0.55)' : 'rgba(238,96,28,0.5)'}" onclick="jumpToBriefing('${escHtml(p.name)}')">${escHtml(p.name)} · ${p.meanAvgVel.toFixed(2)} m/s</button>`).join('') : '<span style="font-size:12px;color:var(--muted);">目前無球員落於此區間</span>'}
+        </div>
+      </div>`;
+    document.getElementById('vbtZoneGrid').innerHTML =
+      mkZ('q1', '輕鬆爆發區 · 可酌增負重', '均速 ≥ 0.60 m/s（~65–72% 1RM）', '目前重量偏輕，若課表訴求最大肌力可加 10–15 kg；若訴求爆發速度則維持。', byZ.power) +
+      mkZ('q3', '標準肌力區 · 配重理想', '均速 0.45–0.59 m/s（~75–82% 1RM）', '速度與力量刺激平衡，維持目前配重並追蹤各組輸出一致性。', byZ.strength) +
+      mkZ('q4', '高負荷區 · 監控疲勞', '均速 0.35–0.44 m/s 或 速降 ≥20%', '負荷較重，留意末下速度流失與動作控制，必要時微降 5–10 kg。', byZ.heavy) +
+      mkZ('q2', '明顯超重 · 優先減重修正', '均速 < 0.35 m/s 或 速降 ≥25%', '逼近力竭容易伴隨行程縮水或借力反彈，建議減重 10–15 kg 拉回速度品質。', byZ.overload);
+  }
+
+  // Plot 2: Ranking Bar Chart
+  const rankPool = summaries.filter(s => s[rankMetric] != null).slice();
+  if (rankMetric === 'meanVL') rankPool.sort((a, b) => a.meanVL - b.meanVL);
+  else rankPool.sort((a, b) => b[rankMetric] - a[rankMetric]);
+
+  if (!rankPool.length) {
+    Plotly.react('vbtRankPlot', [], { paper_bgcolor: tc.bg, plot_bgcolor: tc.bg, annotations: [{ text: '尚無 VBT 排行數據', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 13, color: tc.muted } }], xaxis: { visible: false }, yaxis: { visible: false } }, { responsive: true, displayModeBar: false });
+  } else {
+    const show = rankPool.slice(0, 25).reverse();
+    const vals = show.map(x => x[rankMetric]);
+    const isVel = rankMetric === 'meanAvgVel' || rankMetric === 'bestAvgVel';
+    const isPow = rankMetric === 'meanPower';
+    const shapes = isVel ? [
+      { type: 'line', x0: 0.45, x1: 0.45, y0: -0.5, y1: show.length - 0.5, line: { color: tc.warn, width: 1.5, dash: 'dot' } },
+      { type: 'line', x0: 0.60, x1: 0.60, y0: -0.5, y1: show.length - 0.5, line: { color: tc.good, width: 1.5, dash: 'dot' } }
+    ] : (rankMetric === 'meanVL' ? [{ type: 'line', x0: 20, x1: 20, y0: -0.5, y1: show.length - 0.5, line: { color: tc.bad, width: 1.6, dash: 'dash' } }] : []);
+
+    Plotly.react('vbtRankPlot', [{
+      type: 'bar', orientation: 'h',
+      y: show.map(x => `[${x.tier === '2軍' ? '二' : '一'}] ${x.name}`),
+      x: vals,
+      text: vals.map(v => isVel ? v.toFixed(2) + ' m/s' : (isPow ? Math.round(v) + ' W' : v.toFixed(1) + '%')),
+      textposition: 'outside',
+      textfont: { color: tc.text, size: 10.5, family: 'JetBrains Mono, monospace' },
+      marker: { color: show.map(x => x.name === hiName ? tc.warn : (x.tier === '2軍' ? '#38BDF8' : '#EE601C')) }
+    }], {
+      paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+      font: { color: tc.muted, size: 10.5, family: 'Noto Sans TC, sans-serif' },
+      margin: { t: 22, r: 72, l: 88, b: 36 },
+      xaxis: { range: [0, Math.max(...vals) * 1.22], gridcolor: tc.grid, title: isVel ? 'm/s' : (isPow ? '平均功率 (W)' : '組內速度流失 (%)') },
+      yaxis: { gridcolor: 'transparent', automargin: true },
+      shapes
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  renderVbtPlayerDetail();
+  renderVbtSummaryTable(summaries);
+  renderVbtLogTable();
+}
+
+function renderVbtPlayerDetail() {
+  const player = document.getElementById('vbtDetailPlayerSel')?.value;
+  const noteEl = document.getElementById('vbtDetailNote');
+  const exFilter = document.getElementById('vbtExFilter')?.value || 'ALL';
+  const loadFilter = document.getElementById('vbtLoadFilter')?.value || 'ALL';
+  const dateFilter = document.getElementById('vbtDateFilter')?.value || 'ALL';
+  const autoClean = document.getElementById('vbtAutoCleanChk')?.checked !== false;
+  const tc = themeColors();
+
+  let rows = (window.vbtRecords || []).filter(r =>
+    r.name === player &&
+    (dateFilter === 'ALL' || r.date === dateFilter) &&
+    (exFilter === 'ALL' || r.exercise === exFilter) &&
+    (loadFilter === 'ALL' || String(r.load) === String(loadFilter)) &&
+    (!autoClean || !r.isGlitch)
+  ).sort((a, b) => a.setNo - b.setNo || a.repNo - b.repNo);
+
+  if (!rows.length) {
+    if (noteEl) noteEl.innerHTML = '';
+    Plotly.react('vbtSetTrendPlot', [], { paper_bgcolor: tc.bg, plot_bgcolor: tc.bg, annotations: [{ text: '選擇球員檢視逐組 × 逐下速度與行程變化', xref: 'paper', yref: 'paper', x: 0.5, y: 0.5, showarrow: false, font: { size: 13, color: tc.muted } }], xaxis: { visible: false }, yaxis: { visible: false } }, { responsive: true, displayModeBar: false });
+    return;
+  }
+
+  const labels = rows.map(r => `S${r.setNo}-R${r.repNo}`);
+  const vels = rows.map(r => r.avgVel);
+  const roms = rows.map(r => r.rom);
+  const ptCols = rows.map(r => r.isShortRom ? tc.bad : (r.isBounce ? tc.warn : tc.brand));
+
+  Plotly.react('vbtSetTrendPlot', [
+    {
+      x: labels, y: vels, name: '均速 (m/s)', type: 'scatter', mode: 'lines+markers+text',
+      text: vels.map(v => v.toFixed(2)), textposition: 'top center', textfont: { color: tc.text, size: 10 },
+      line: { color: tc.brand, width: 3 }, marker: { size: 9, color: ptCols, line: { color: '#fff', width: 1.5 } },
+      yaxis: 'y1'
+    },
+    {
+      x: labels, y: roms, name: '行程 ROM (cm)', type: 'scatter', mode: 'lines+markers',
+      line: { color: tc.mint, width: 2, dash: 'dot' }, marker: { size: 7, color: rows.map(r => r.isShortRom ? tc.bad : tc.mint) },
+      yaxis: 'y2'
+    }
+  ], {
+    paper_bgcolor: tc.bg, plot_bgcolor: tc.bg,
+    font: { color: tc.muted, size: 10.5, family: 'Noto Sans TC, sans-serif' },
+    margin: { t: 28, r: 52, l: 50, b: 36 },
+    legend: { orientation: 'h', y: 1.14, x: 0, font: { color: tc.text, size: 10.5 } },
+    xaxis: { gridcolor: tc.grid },
+    yaxis: { title: '均速 (m/s)', range: [0, Math.max(0.85, Math.max(...vels) + 0.14)], gridcolor: tc.grid, font: { color: tc.brand } },
+    yaxis2: { title: '行程 ROM (cm)', range: [15, Math.max(55, Math.max(...roms.filter(Number.isFinite)) + 6)], overlaying: 'y', side: 'right', showgrid: false, font: { color: tc.mint } },
+    hoverlabel: { bgcolor: tc.hoverBg, bordercolor: tc.hoverBorder, font: { color: tc.text, size: 12 } }
+  }, { responsive: true, displayModeBar: false });
+
+  if (noteEl) {
+    const shortCnt = rows.filter(r => r.isShortRom).length;
+    const bounceCnt = rows.filter(r => r.isBounce).length;
+    noteEl.innerHTML = `<b>${escHtml(player)}</b>（${escHtml(rows[0].exercise)} ${rows[0].load}kg）：紅點＝行程縮水（${shortCnt} 下）、黃點＝疑觸胸反彈（${bounceCnt} 下）。`;
+  }
+}
+
+function renderVbtSummaryTable(summaries) {
+  const tbody = document.getElementById('vbtSummaryTbody');
+  const badge = document.getElementById('vbtSummaryCountBadge');
+  if (badge) badge.textContent = `共 ${summaries.length} 位球員`;
+  if (!tbody) return;
+  if (!summaries.length) {
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:20px;color:var(--muted);">尚未匯入 VBT 槓鈴速度紀錄。請將 <code>exported_data_team_*.xlsx</code> 拖曳至上方匯入區。</td></tr>';
+    return;
+  }
+  tbody.innerHTML = summaries.map(s => `<tr>
+    <td>${tierBadgeHtml(s.tier)}</td>
+    <td style="font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(s.name)}')">${escHtml(s.name)}</td>
+    <td class="mono">${escHtml(s.exercise)} · <b>${s.load}kg</b></td>
+    <td class="mono">${s.setsCount}組 / ${s.repsCount}下</td>
+    <td class="mono" style="color:var(--good);font-weight:700;">${s.bestAvgVel.toFixed(2)} m/s</td>
+    <td class="mono" style="color:var(--brand-hi);font-weight:800;">${s.meanAvgVel.toFixed(2)} m/s</td>
+    <td class="mono">${s.maxPeakVel != null ? s.maxPeakVel.toFixed(2) : '--'}</td>
+    <td class="mono">${s.meanPower != null ? Math.round(s.meanPower) + ' W' : '--'}</td>
+    <td><span class="badge ${s.meanVL != null && s.meanVL >= 20 ? 'bad' : (s.meanVL != null && s.meanVL >= 12 ? 'warn' : 'good')}">${s.meanVL != null ? s.meanVL.toFixed(1) + '%' : '--'}</span></td>
+    <td class="mono" style="color:${s.shortRomCount > 0 ? 'var(--bad)' : 'var(--text-2)'};">${s.minRom != null ? s.minRom.toFixed(0) + '–' + s.maxRom.toFixed(0) + 'cm' : '--'}</td>
+    <td>${s.bounceCount > 0 ? `<span class="badge warn">${s.bounceCount} 下</span>` : '<span style="color:var(--muted);">0</span>'}</td>
+    <td><span class="badge ${s.zoneCls}">${escHtml(s.zoneLabel)}</span></td>
+    <td style="white-space:normal;min-width:250px;max-width:340px;font-size:12px;color:var(--text-2);line-height:1.4;">${escHtml(s.advice)}</td>
+  </tr>`).join('');
+}
+
+function renderVbtLogTable() {
+  const tbody = document.getElementById('vbtLogTbody');
+  if (!tbody) return;
+  const tierView = window.appState.vbtTierView || 'ALL';
+  const exFilter = document.getElementById('vbtExFilter')?.value || 'ALL';
+  const loadFilter = document.getElementById('vbtLoadFilter')?.value || 'ALL';
+  const dateFilter = document.getElementById('vbtDateFilter')?.value || 'ALL';
+  const autoClean = document.getElementById('vbtAutoCleanChk')?.checked !== false;
+  const q = (document.getElementById('vbtLogSearch')?.value || '').trim().toLowerCase();
+  const flagF = document.getElementById('vbtLogFlagFilter')?.value || 'ALL';
+
+  const rows = (window.vbtRecords || []).map(r => ({ ...r, tier: getPlayerTier(r.name, r.tier) })).filter(r => {
+    if (autoClean && r.isTest) return false;
+    if (tierView !== 'ALL' && r.tier !== tierView) return false;
+    if (exFilter !== 'ALL' && r.exercise !== exFilter) return false;
+    if (loadFilter !== 'ALL' && String(r.load) !== String(loadFilter)) return false;
+    if (dateFilter !== 'ALL' && r.date !== dateFilter) return false;
+    if (q && !r.name.toLowerCase().includes(q)) return false;
+    const hasFlag = r.isGlitch || r.isShortRom || r.isBounce || r.isTest;
+    if (flagF === 'FLAG' && !hasFlag) return false;
+    if (flagF === 'OK' && hasFlag) return false;
+    return true;
+  }).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant') || a.setNo - b.setNo || a.repNo - b.repNo);
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:18px;color:var(--muted);">無符合條件的逐下紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const badges = [];
+    if (r.isTest) badges.push('<span class="badge">測試帳號</span>');
+    if (r.isGlitch) badges.push('<span class="badge bad">疑誤觸</span>');
+    if (r.isShortRom) badges.push('<span class="badge bad">行程縮水</span>');
+    if (r.isBounce) badges.push('<span class="badge warn">疑反彈</span>');
+    if (!badges.length) badges.push('<span class="badge good">標準</span>');
+    return `<tr style="${(r.isGlitch || r.isTest) ? 'opacity:0.55;' : ''}">
+      <td>${tierBadgeHtml(r.tier)}</td>
+      <td style="font-family:var(--font-sans);font-weight:700;color:var(--text);">${escHtml(r.name)}</td>
+      <td>${escHtml(r.date)} ${escHtml(r.time)}</td>
+      <td>${escHtml(r.exercise)} ${r.load}kg</td>
+      <td>S${r.setNo}-R${r.repNo}</td>
+      <td style="color:${r.avgVel < 0.35 ? 'var(--bad)' : (r.avgVel >= 0.60 ? 'var(--good)' : 'var(--brand-hi)')};font-weight:700;">${r.avgVel.toFixed(2)}</td>
+      <td>${r.peakVel != null ? r.peakVel.toFixed(2) : '--'}</td>
+      <td>${r.avgPower != null ? r.avgPower : '--'}</td>
+      <td>${r.peakPower != null ? r.peakPower : '--'}</td>
+      <td style="color:${r.isShortRom ? 'var(--bad)' : 'inherit'};font-weight:${r.isShortRom ? '700' : '400'};">${r.rom != null ? r.rom.toFixed(1) : '--'}</td>
+      <td>${r.duration != null ? r.duration.toFixed(2) : '--'}</td>
+      <td style="color:${r.isBounce ? 'var(--warn)' : 'inherit'};">${r.tpv != null ? r.tpv.toFixed(2) : '--'}</td>
+      <td>${badges.join(' ')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function clearVbtLocalData(scope = 'ALL') {
+  const msg = scope === 'ALL' ? '確定要清空全部（一軍＋二軍）的 VBT 槓鈴速度紀錄嗎？' : `確定要清空【${tierLabel(scope)}】的 VBT 紀錄嗎？`;
+  if (!confirm(msg)) return;
+  const store = getVbtMetaStore();
+  if (scope === 'ALL') {
+    window.vbtRecords = [];
+    window.vbtMeta = { '1軍': null, '2軍': null };
+  } else {
+    window.vbtRecords = (window.vbtRecords || []).filter(r => getPlayerTier(r.name, r.tier) !== scope);
+    store[scope] = null;
+    window.vbtMeta = store;
+  }
+  persistCloud('vbtRecords', window.vbtRecords);
+  persistCloud('vbtMeta', window.vbtMeta);
+  refreshCurrentTab();
+  showToast(scope === 'ALL' ? '已清空全部 VBT 紀錄' : `已清空【${tierLabel(scope)}】VBT 紀錄`);
+}
+
+function exportCleanVbtCSV() {
+  const rows = getVbtAthleteSummaries(
+    document.getElementById('vbtDateFilter')?.value || 'ALL',
+    window.appState.vbtTierView || 'ALL',
+    document.getElementById('vbtExFilter')?.value || 'ALL',
+    document.getElementById('vbtLoadFilter')?.value || 'ALL',
+    document.getElementById('vbtAutoCleanChk')?.checked !== false
+  );
+  if (!rows.length) return showToast('目前無 VBT 資料可匯出');
+  const out = rows.map(s => ({
+    層級: tierLabel(s.tier), 球員: s.name, 日期: s.date, 動作: s.exercise, 負重kg: s.load,
+    組數: s.setsCount, 有效次數: s.repsCount, 最佳均速_ms: s.bestAvgVel.toFixed(2),
+    平均均速_ms: s.meanAvgVel.toFixed(2), 最高峰速_ms: s.maxPeakVel != null ? s.maxPeakVel.toFixed(2) : '',
+    平均功率_W: s.meanPower != null ? Math.round(s.meanPower) : '',
+    組內速降Pct: s.meanVL != null ? s.meanVL.toFixed(1) : '',
+    最低行程_cm: s.minRom != null ? s.minRom.toFixed(1) : '',
+    行程縮水次數: s.shortRomCount, 疑反彈次數: s.bounceCount,
+    負荷區間: s.zoneLabel, 教練配重建議: s.advice
+  }));
+  const csv = Papa.unparse(out);
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `江蘇鉅馬_VBT槓鈴速度分析報表_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+}
+
 /* ===== APP BOOTSTRAP ===== */
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme(window.appState.theme);
@@ -5561,8 +8073,9 @@ document.addEventListener('DOMContentLoaded', () => {
   switchTab(window.appState.activeTab);
   window.addEventListener('resize', () => {
     if (window.appState.activeTab === 'pitching') resizePitchingPlots();
-    if (window.appState.activeTab === 'athletic') resizeAthleticPlots();
+    if (window.appState.activeTab === 'athletic') { if (window.appState.athSubView === 'vbt') resizeVbtPlots(); else resizeAthleticPlots(); }
     if (window.appState.activeTab === 'sprint') resizeSprintPlots();
+    if (window.appState.activeTab === 'mobility') resizeMobilityPlots();
   });
 });
 </script>
