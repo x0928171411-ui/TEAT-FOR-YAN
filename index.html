@@ -4720,7 +4720,13 @@ function renderAthTable() {
       <td class="mono">${r.avgSwingSpeed != null ? dispSwingSpeed(r.avgSwingSpeed).toFixed(1) : '--'}</td>
       <td class="mono" style="color:var(--brand-hi);font-weight:700;">${r.maxSwingSpeed != null ? dispSwingSpeed(r.maxSwingSpeed).toFixed(1) : '--'} ${speedUnitLabel()}</td>
       <td class="mono">${r.attackAngle != null ? r.attackAngle.toFixed(1) + '°' : '--'}</td>
-      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);">${escHtml(r.notes || '')}</td>
+      <td style="${(() => {
+        const nt = String(r.notes || '');
+        const isStandout = /主力|中心打線|高效率|突出|重點新秀|達一軍|最佳|優秀|核心/.test(nt) || (r.maxSwingSpeed != null && r.maxSwingSpeed >= 125) || (r.cmj != null && r.cmj >= 48.5);
+        return isStandout
+          ? 'max-width:210px;overflow:hidden;text-overflow:ellipsis;color:#FACC15;font-weight:800;'
+          : 'max-width:210px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);';
+      })()}">${escHtml(r.notes || '')}</td>
       <td>
         <button type="button" class="btn btn-sm" onclick="requireCoachAuth(() => openAthModal('${escHtml(r.id)}'))">編輯</button>
         <button type="button" class="btn btn-sm btn-danger" onclick="requireCoachAuth(() => deleteAthRecord('${escHtml(r.id)}'))">刪除</button>
@@ -5097,6 +5103,23 @@ function renderBriefing() {
       { label: '0–10m 起跑加速', sub: '前段爆發 (秒數越短PR越高)', val: mySprint.best10m != null ? mySprint.best10m.toFixed(3) + ' s' : '--', pr: invPr(mySprint.best10m, sprintSummaries.map(x => x.best10m)) },
       { label: '10–30m 後段極速', sub: '後段最高速 (km/h)', val: mySprint.maxV20 != null ? mySprint.maxV20.toFixed(2) + ' km/h' : '--', pr: percentileRank(mySprint.maxV20, sprintSummaries.map(x => x.maxV20)) }
     );
+    const s100List = window.sprint100mSummaries || [];
+    const my100 = s100List.find(x => x.name === active);
+    if (my100) {
+      const invPr100 = (val, arr) => {
+        const pr = percentileRank(val, arr);
+        return pr == null ? null : Math.max(0, Math.min(100, 100 - pr));
+      };
+      prRows.push(
+        { label: '100m 衝刺最佳', sub: `有效 ${my100.validRuns} 趟 (秒數越短PR越高)`, val: my100.best100 != null ? my100.best100.toFixed(3) + ' s' : '--', pr: invPr100(my100.best100, s100List.map(x => x.best100)) },
+        { label: '100m 平均均速', sub: '100m 整體均速 (km/h)', val: my100.avgV100 != null ? my100.avgV100.toFixed(2) + ' km/h' : '--', pr: percentileRank(my100.avgV100, s100List.map(x => x.avgV100)) }
+      );
+      diags.unshift({
+        cls: 'mint',
+        title: `🏁 100m 衝刺成績（${my100.date || '2027-01-02'}）`,
+        text: `最佳 ${my100.best100 != null ? my100.best100.toFixed(3) + 's' : '--'} · 平均 ${my100.avg100 != null ? my100.avg100.toFixed(3) + 's' : '--'} · 均速 ${my100.avgV100 != null ? my100.avgV100.toFixed(2) + ' km/h' : '--'}${my100.sp4_t30 != null ? ' · 第4趟30m ' + my100.sp4_t30.toFixed(3) + 's' : ''}。`
+      });
+    }
   }
   // Integrate Shoulder ROM percentiles
   const romLatestList = typeof getLatestRomSummaries === 'function' ? getLatestRomSummaries('ALL', 'ALL', 'ALL') : [];
@@ -8809,8 +8832,8 @@ function renderSwingMetricsPanel() {
       <td style="font-family:var(--font-sans);font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
       <td style="color:var(--brand-hi);font-weight:700;">${r.batSpeed.toFixed(1)}</td>
       <td>${r.peakHandSpeed != null ? r.peakHandSpeed.toFixed(1) : '--'}</td>
-      <td>${r.ttc != null ? r.ttc.toFixed(3) : '--'}</td>
-      <td style="color:${r.ope >= 68 ? 'var(--good)' : 'var(--text-2)'};">${r.ope != null ? r.ope.toFixed(1) + '%' : '--'}</td>
+      <td style="${r.ttc != null && r.ttc > 0.18 ? 'color:var(--bad);font-weight:800;' : ''}">${r.ttc != null ? r.ttc.toFixed(3) : '--'}</td>
+      <td style="${r.ope != null && r.ope < 60 ? 'color:var(--bad);font-weight:800;' : (r.ope >= 68 ? 'color:var(--good);font-weight:700;' : 'color:var(--text-2);')}">${r.ope != null ? r.ope.toFixed(1) + '%' : '--'}</td>
       <td>${r.power != null ? r.power.toFixed(1) : '--'}</td>
       <td>${r.attackAngle != null ? r.attackAngle.toFixed(0) + '°' : '--'}</td>
       <td><button type="button" class="btn btn-sm" onclick="setPlayerTier('${escHtml(r.name)}','${t === '2軍' ? '1軍' : '2軍'}')">${t === '2軍' ? '改一軍' : '改二軍'}</button></td>
