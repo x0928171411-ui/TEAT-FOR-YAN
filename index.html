@@ -729,7 +729,7 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       <button class="nav-tab active" data-tab="briefing" onclick="switchTab('briefing')"><i data-lucide="user-check"></i><span>球員簡報</span></button>
       <button class="nav-tab" data-tab="pitching" onclick="switchTab('pitching')"><i data-lucide="route"></i><span>投手軌跡</span></button>
       <button class="nav-tab" data-tab="athletic" onclick="switchTab('athletic')"><i data-lucide="zap"></i><span>體能 × 揮速</span></button>
-      <button class="nav-tab" data-tab="sprint" onclick="switchTab('sprint')"><i data-lucide="timer"></i><span>30m 衝刺多表</span></button>
+      <button class="nav-tab" data-tab="sprint" onclick="switchTab('sprint')"><i data-lucide="timer"></i><span>30及百米衝刺</span></button>
       <button class="nav-tab" data-tab="mobility" onclick="switchTab('mobility')"><i data-lucide="shield-plus"></i><span>身體素質與防護</span></button>
       <button class="nav-tab" data-tab="swinglab" onclick="switchTab('swinglab')"><i data-lucide="video"></i><span>揮棒實驗室</span></button>
     </nav>
@@ -1547,7 +1547,7 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
     <div class="page-head">
       <div>
         <div class="page-kicker">COACH 1ST vs 2ND TEAM · 30M SPRINT &amp; TRAINING INSIGHTS</div>
-        <h1 class="page-title">30m 衝刺與一二軍對照中心</h1>
+        <h1 class="page-title">30及百米衝刺與一二軍對照中心</h1>
         <p class="page-sub">支援<b>分開匯入一軍與二軍</b>的多工作表 Excel（.xlsx），可單獨觀察一軍或二軍狀況，也能同框對照並提供教練與球員專屬的訓練參考建議。</p>
       </div>
       <div class="action-bar">
@@ -1785,7 +1785,7 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       <div class="panel-head">
         <div>
           <h2 class="panel-title"><i data-lucide="zap"></i> 100m 衝刺速度與第 4 趟 30m 紀錄（2027-01-02）</h2>
-          <p class="panel-note">已自動排除 <code>Test 1</code> 測試帳號與異常誤觸（劉源暢 S3、陳嘉豪 S4）。<b>30m 成績僅採計第 4 趟（Sprint #4）</b>；所有<span style="color:var(--bad);font-weight:800;">低於全隊平均值</span>之數值（速度較慢或秒數較長）均以<b style="color:var(--bad);">紅色粗體</b>醒目標示。</p>
+          <p class="panel-note">已自動排除 <code>Test 1</code> 測試帳號與異常誤觸（劉源暢 S3、陳嘉豪 S4）。<b>30m 成績僅採計第 4 趟（Sprint #4）</b>；各欄<b>後 40%</b>（速度較慢或秒數較長）均以<b style="color:var(--bad);">紅色粗體</b>醒目標示。</p>
         </div>
         <span id="sp100mBadge" class="badge brand">一軍 9 人</span>
       </div>
@@ -8857,8 +8857,12 @@ function renderSprint100mPanel() {
     `<div class="mini-tile"><div class="mt-lbl">第4趟 30m 平均</div><div class="mt-val">${mSp4T30.toFixed(3)} s</div><div class="mt-sub">僅統計有效 S4 (${rows.filter(r=>r.sp4_t30!=null).length}人)</div></div>` +
     `<div class="mini-tile"><div class="mt-lbl">第4趟 30m 均速</div><div class="mt-val">${mSp4V30.toFixed(2)} km/h</div><div class="mt-sub">紅字＝低於平均</div></div>`;
 
-  const redIfSlowTime = (val, meanVal) => val != null && meanVal != null && val > meanVal ? 'color:var(--bad);font-weight:800;' : 'color:var(--good);font-weight:700;';
-  const redIfSlowSpeed = (val, meanVal) => val != null && meanVal != null && val < meanVal ? 'color:var(--bad);font-weight:800;' : 'color:var(--good);font-weight:700;';
+  const cBest100 = rows.map(r => r.best100);
+  const cAvg100  = rows.map(r => r.avg100);
+  const cAvgV100 = rows.map(r => r.avgV100);
+  const cSp4T30  = rows.map(r => r.sp4_t30);
+  const cSp4V30  = rows.map(r => r.sp4_v30);
+  const cSp4T70  = rows.map(r => r.sp4_t70);
 
   tbody.innerHTML = rows.map(r => {
     let note = '<span class="badge good">完整</span>';
@@ -8869,15 +8873,30 @@ function renderSprint100mPanel() {
       <td>${tierBadgeHtml(r.tier)}</td>
       <td style="font-family:var(--font-sans);font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
       <td>${r.validRuns}</td>
-      <td style="${redIfSlowTime(r.best100, mBest100)}">${r.best100 != null ? r.best100.toFixed(3) : '--'}</td>
-      <td style="${redIfSlowTime(r.avg100, mAvg100)}">${r.avg100 != null ? r.avg100.toFixed(3) : '--'}</td>
-      <td style="${redIfSlowSpeed(r.avgV100, mAvgV100)}">${r.avgV100 != null ? r.avgV100.toFixed(2) : '--'}</td>
-      <td style="${redIfSlowTime(r.sp4_t30, mSp4T30)}">${r.sp4_t30 != null ? r.sp4_t30.toFixed(3) : '--'}</td>
-      <td style="${redIfSlowSpeed(r.sp4_v30, mSp4V30)}">${r.sp4_v30 != null ? r.sp4_v30.toFixed(2) : '--'}</td>
-      <td style="${redIfSlowTime(r.sp4_t70, mSp4T70)}">${r.sp4_t70 != null ? r.sp4_t70.toFixed(3) : '--'}</td>
+      <td style="${styleBottom40(r.best100, cBest100, false)}">${r.best100 != null ? r.best100.toFixed(3) : '--'}</td>
+      <td style="${styleBottom40(r.avg100, cAvg100, false)}">${r.avg100 != null ? r.avg100.toFixed(3) : '--'}</td>
+      <td style="${styleBottom40(r.avgV100, cAvgV100, true)}">${r.avgV100 != null ? r.avgV100.toFixed(2) : '--'}</td>
+      <td style="${styleBottom40(r.sp4_t30, cSp4T30, false)}">${r.sp4_t30 != null ? r.sp4_t30.toFixed(3) : '--'}</td>
+      <td style="${styleBottom40(r.sp4_v30, cSp4V30, true)}">${r.sp4_v30 != null ? r.sp4_v30.toFixed(2) : '--'}</td>
+      <td style="${styleBottom40(r.sp4_t70, cSp4T70, false)}">${r.sp4_t70 != null ? r.sp4_t70.toFixed(3) : '--'}</td>
       <td>${note}</td>
     </tr>`;
   }).join('');
+}
+
+
+function getBottom40Cutoff(vals, higherIsBetter) {
+  const clean = (vals || []).filter(v => v != null && Number.isFinite(Number(v))).map(Number).sort((a, b) => a - b);
+  if (clean.length < 2) return null;
+  const idx = Math.max(0, Math.min(clean.length - 1, Math.floor((clean.length - 1) * 0.4)));
+  return { cutoff: clean[idx], count: clean.length };
+}
+function styleBottom40(val, vals, higherIsBetter) {
+  if (val == null || !Number.isFinite(Number(val))) return '';
+  const info = getBottom40Cutoff(vals, higherIsBetter);
+  if (!info) return '';
+  const isBottom40 = higherIsBetter ? (Number(val) <= info.cutoff) : (Number(val) >= info.cutoff);
+  return isBottom40 ? 'color:var(--bad);font-weight:800;' : 'color:var(--good);font-weight:700;';
 }
 
 /* ===== APP BOOTSTRAP ===== */
