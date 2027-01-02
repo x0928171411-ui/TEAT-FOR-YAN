@@ -2864,7 +2864,7 @@ window.vbtRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_records') |
 window.vbtMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_meta') || 'null');
 window.sleepFatigueRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'sleep_fatigue_records') || '[]');
 window.swingMetricsRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'swing_metrics_records') || 'null');
-if (!Array.isArray(window.swingMetricsRecords) || !window.swingMetricsRecords.length) {
+if (window.swingMetricsRecords === null) {
   window.swingMetricsRecords = [{"name": "汪正博", "rawName": "汪正博", "tier": "2軍", "batSpeed": 66.7, "peakHandSpeed": 20.2, "ttc": 0.17, "ope": 72.4, "power": 3.4, "attackAngle": 16.0, "isStaff": false}, {"name": "王子軒", "rawName": "王子轩", "tier": "2軍", "batSpeed": 72.9, "peakHandSpeed": 22.0, "ttc": 0.146, "ope": 67.6, "power": 4.7, "attackAngle": 15.0, "isStaff": false}, {"name": "劉涵俊", "rawName": "刘涵俊", "tier": "2軍", "batSpeed": 65.8, "peakHandSpeed": 17.8, "ttc": 0.172, "ope": 62.2, "power": 3.4, "attackAngle": 11.0, "isStaff": false}, {"name": "向蘇涵", "rawName": "向苏涵", "tier": "2軍", "batSpeed": 63.1, "peakHandSpeed": 18.1, "ttc": 0.168, "ope": 64.0, "power": 3.1, "attackAngle": 12.0, "isStaff": false}, {"name": "劉禹萱", "rawName": "刘禹萱", "tier": "2軍", "batSpeed": 69.5, "peakHandSpeed": 18.2, "ttc": 0.156, "ope": 65.2, "power": 4.1, "attackAngle": 12.0, "isStaff": false}, {"name": "晏奔騰", "rawName": "晏奔腾", "tier": "2軍", "batSpeed": 69.8, "peakHandSpeed": 19.4, "ttc": 0.146, "ope": 53.2, "power": 4.4, "attackAngle": 16.0, "isStaff": false}, {"name": "史田宇", "rawName": "史田宇", "tier": "2軍", "batSpeed": 68.3, "peakHandSpeed": 19.9, "ttc": 0.16, "ope": 68.6, "power": 3.9, "attackAngle": 12.0, "isStaff": false}, {"name": "王凱", "rawName": "王凯", "tier": "2軍", "batSpeed": 63.7, "peakHandSpeed": 19.7, "ttc": 0.164, "ope": 52.6, "power": 3.3, "attackAngle": 17.0, "isStaff": false}, {"name": "閆宇博", "rawName": "闫宇博", "tier": "2軍", "batSpeed": 68.5, "peakHandSpeed": 20.4, "ttc": 0.157, "ope": 49.8, "power": 3.9, "attackAngle": 20.0, "isStaff": false}, {"name": "夏翀宇", "rawName": "夏翀宇", "tier": "2軍", "batSpeed": 71.8, "peakHandSpeed": 18.8, "ttc": 0.158, "ope": 57.6, "power": 4.3, "attackAngle": 13.0, "isStaff": false}, {"name": "丁子陽", "rawName": "丁子阳", "tier": "2軍", "batSpeed": 66.8, "peakHandSpeed": 20.9, "ttc": 0.166, "ope": 61.2, "power": 3.6, "attackAngle": 14.0, "isStaff": false}, {"name": "程旭", "rawName": "程旭", "tier": "2軍", "batSpeed": 64.3, "peakHandSpeed": 17.8, "ttc": 0.164, "ope": 45.0, "power": 3.3, "attackAngle": 13.0, "isStaff": false}];
 }
 
@@ -8792,6 +8792,15 @@ function renderSwingMetricsPanel() {
       <td>${diag}</td>
     </tr>`;
   }).join('');
+}
+
+function clearSwingMetricsData() {
+  if (!confirm('確定要清空「揮棒感測器指標」的所有資料嗎？')) return;
+  window.swingMetricsRecords = [];
+  persistCloud('swingMetricsRecords', []);
+  try { localStorage.removeItem(LS_PREFIX + 'swing_metrics_records'); } catch (e) {}
+  renderSwingMetricsPanel();
+  showToast('已清空揮棒感測器資料');
 }
 
 const origRenderAthDash = renderAthleticDashboard;
