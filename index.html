@@ -1780,6 +1780,30 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       </div>
     </div>
 
+        <!-- 100m SPRINT & SPRINT #4 30m PANEL -->
+    <div class="panel" id="sprint100mPanel" style="margin-top:16px;border-color:rgba(238,96,28,0.45);">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><i data-lucide="zap"></i> 100m 衝刺速度與第 4 趟 30m 紀錄（2027-01-02）</h2>
+          <p class="panel-note">已自動排除 <code>Test 1</code> 測試帳號與異常誤觸（劉源暢 S3、陳嘉豪 S4）。<b>30m 成績僅採計第 4 趟（Sprint #4）</b>；所有<span style="color:var(--bad);font-weight:800;">低於全隊平均值</span>之數值（速度較慢或秒數較長）均以<b style="color:var(--bad);">紅色粗體</b>醒目標示。</p>
+        </div>
+        <span id="sp100mBadge" class="badge brand">一軍 9 人</span>
+      </div>
+      <div class="mini-tiles" id="sp100mTiles"></div>
+      <div class="tbl-wrap">
+        <table class="data-tbl mono">
+          <thead>
+            <tr>
+              <th>層級</th><th>球員</th><th>有效趟數</th>
+              <th>100m 最佳 (s)</th><th>100m 平均 (s)</th><th>100m 均速 (km/h)</th>
+              <th>第4趟 30m (s)</th><th>第4趟 30m 均速 (km/h)</th><th>第4趟 70m 後段 (s)</th><th>狀態備註</th>
+            </tr>
+          </thead>
+          <tbody id="sp100mTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- COACH HEAD-TO-HEAD & PLAYER TRAINING SUGGESTIONS (BOTTOM) -->
     <div id="sprintTierComparePanel" class="panel hidden" style="margin-top:16px;border-color:var(--border-strong);">
       <div class="panel-head">
@@ -6260,6 +6284,7 @@ function renderSprintDashboard() {
   renderSprintExtraSheets();
   renderSprintSummaryTable(summaries, promoData);
   renderSprintLogTable();
+  if (typeof renderSprint100mPanel === "function") renderSprint100mPanel();
 }
 
 function renderSprintTrend() {
@@ -8808,6 +8833,53 @@ renderAthleticDashboard = function() {
   origRenderAthDash();
   renderSwingMetricsPanel();
 };
+/* ===== 100m SPRINT (SPRINT #4 30m ONLY) & RED BELOW-AVERAGE HIGHLIGHT ===== */
+window.sprint100mSummaries = [{"name": "劉源暢", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 12.498, "avg100": 12.89, "maxV100": 28.8, "avgV100": 27.94, "sp4_t30": 4.36, "sp4_v30": 24.77, "sp4_t70": 8.305, "sp4_v70": 30.34, "sp4_total100": 12.665}, {"name": "姜鉑睿", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 12.879, "avg100": 13.099, "maxV100": 27.95, "avgV100": 27.49, "sp4_t30": 4.303, "sp4_v30": 25.1, "sp4_t70": 8.851, "sp4_v70": 28.47, "sp4_total100": 13.154}, {"name": "孟凡慈", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 11.758, "avg100": 12.902, "maxV100": 30.62, "avgV100": 28.12, "sp4_t30": 4.459, "sp4_v30": 24.22, "sp4_t70": 9.072, "sp4_v70": 27.78, "sp4_total100": 13.531}, {"name": "孟子聰", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 12.911, "avg100": 13.24, "maxV100": 27.88, "avgV100": 27.2, "sp4_t30": 4.423, "sp4_v30": 24.42, "sp4_t70": 8.488, "sp4_v70": 29.69, "sp4_total100": 12.911}, {"name": "朱旭東", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 12.005, "avg100": 12.713, "maxV100": 29.99, "avgV100": 28.46, "sp4_t30": 4.285, "sp4_v30": 25.2, "sp4_t70": 8.301, "sp4_v70": 30.36, "sp4_total100": 12.586}, {"name": "林柯禹", "tier": "1軍", "date": "2027-01-02", "validRuns": 3, "best100": 12.759, "avg100": 13.385, "maxV100": 28.22, "avgV100": 26.93, "sp4_t30": null, "sp4_v30": null, "sp4_t70": null, "sp4_v70": null, "sp4_total100": null}, {"name": "梅軒源", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 12.698, "avg100": 13.383, "maxV100": 28.35, "avgV100": 26.97, "sp4_t30": 4.431, "sp4_v30": 24.37, "sp4_t70": 9.348, "sp4_v70": 26.96, "sp4_total100": 13.779}, {"name": "陳嘉豪", "tier": "1軍", "date": "2027-01-02", "validRuns": 3, "best100": 11.456, "avg100": 12.64, "maxV100": 31.42, "avgV100": 28.94, "sp4_t30": null, "sp4_v30": null, "sp4_t70": null, "sp4_v70": null, "sp4_total100": null}, {"name": "黃張鑫", "tier": "1軍", "date": "2027-01-02", "validRuns": 4, "best100": 12.122, "avg100": 12.449, "maxV100": 29.7, "avgV100": 28.94, "sp4_t30": 4.138, "sp4_v30": 26.1, "sp4_t70": 8.368, "sp4_v70": 30.11, "sp4_total100": 12.506}];
+
+function renderSprint100mPanel() {
+  const tbody = document.getElementById('sp100mTbody');
+  const tiles = document.getElementById('sp100mTiles');
+  if (!tbody || !tiles) return;
+  const rows = (window.sprint100mSummaries || []).slice().sort((a, b) => (a.best100 || 99) - (b.best100 || 99));
+  if (!rows.length) return;
+
+  const avg = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+  const mBest100 = avg(rows.map(r => r.best100).filter(Number.isFinite));
+  const mAvg100 = avg(rows.map(r => r.avg100).filter(Number.isFinite));
+  const mAvgV100 = avg(rows.map(r => r.avgV100).filter(Number.isFinite));
+  const mSp4T30 = avg(rows.map(r => r.sp4_t30).filter(Number.isFinite));
+  const mSp4V30 = avg(rows.map(r => r.sp4_v30).filter(Number.isFinite));
+  const mSp4T70 = avg(rows.map(r => r.sp4_t70).filter(Number.isFinite));
+
+  tiles.innerHTML =
+    `<div class="mini-tile"><div class="mt-lbl">100m 最佳平均</div><div class="mt-val">${mBest100.toFixed(3)} s</div><div class="mt-sub">紅字＝慢於平均</div></div>` +
+    `<div class="mini-tile"><div class="mt-lbl">100m 均速平均</div><div class="mt-val">${mAvgV100.toFixed(2)} km/h</div><div class="mt-sub">紅字＝低於平均</div></div>` +
+    `<div class="mini-tile"><div class="mt-lbl">第4趟 30m 平均</div><div class="mt-val">${mSp4T30.toFixed(3)} s</div><div class="mt-sub">僅統計有效 S4 (${rows.filter(r=>r.sp4_t30!=null).length}人)</div></div>` +
+    `<div class="mini-tile"><div class="mt-lbl">第4趟 30m 均速</div><div class="mt-val">${mSp4V30.toFixed(2)} km/h</div><div class="mt-sub">紅字＝低於平均</div></div>`;
+
+  const redIfSlowTime = (val, meanVal) => val != null && meanVal != null && val > meanVal ? 'color:var(--bad);font-weight:800;' : 'color:var(--good);font-weight:700;';
+  const redIfSlowSpeed = (val, meanVal) => val != null && meanVal != null && val < meanVal ? 'color:var(--bad);font-weight:800;' : 'color:var(--good);font-weight:700;';
+
+  tbody.innerHTML = rows.map(r => {
+    let note = '<span class="badge good">完整</span>';
+    if (r.name === '林柯禹') note = '<span class="badge warn">僅跑 3 趟（無第4趟）</span>';
+    else if (r.name === '陳嘉豪') note = '<span class="badge bad">第4趟誤觸（3.999s 已排除）</span>';
+    else if (r.name === '劉源暢') note = '<span class="badge">第3趟誤觸已排除</span>';
+    return `<tr>
+      <td>${tierBadgeHtml(r.tier)}</td>
+      <td style="font-family:var(--font-sans);font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
+      <td>${r.validRuns}</td>
+      <td style="${redIfSlowTime(r.best100, mBest100)}">${r.best100 != null ? r.best100.toFixed(3) : '--'}</td>
+      <td style="${redIfSlowTime(r.avg100, mAvg100)}">${r.avg100 != null ? r.avg100.toFixed(3) : '--'}</td>
+      <td style="${redIfSlowSpeed(r.avgV100, mAvgV100)}">${r.avgV100 != null ? r.avgV100.toFixed(2) : '--'}</td>
+      <td style="${redIfSlowTime(r.sp4_t30, mSp4T30)}">${r.sp4_t30 != null ? r.sp4_t30.toFixed(3) : '--'}</td>
+      <td style="${redIfSlowSpeed(r.sp4_v30, mSp4V30)}">${r.sp4_v30 != null ? r.sp4_v30.toFixed(2) : '--'}</td>
+      <td style="${redIfSlowTime(r.sp4_t70, mSp4T70)}">${r.sp4_t70 != null ? r.sp4_t70.toFixed(3) : '--'}</td>
+      <td>${note}</td>
+    </tr>`;
+  }).join('');
+}
+
 /* ===== APP BOOTSTRAP ===== */
 document.addEventListener('DOMContentLoaded', () => {
   migrateLocalPlayerNames();
