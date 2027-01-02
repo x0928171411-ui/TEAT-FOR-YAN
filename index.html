@@ -1124,6 +1124,8 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
         </div>
         <div id="athJumpActions" class="action-bar">
           <button type="button" class="btn btn-primary" onclick="requireCoachAuth(() => openAthModal())"><i data-lucide="plus"></i> 新增體能/揮速</button>
+          <input type="file" id="swingMetricsInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importSwingMetricsFile(event)">
+          <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => document.getElementById('swingMetricsInput')?.click())"><i data-lucide="activity"></i> 匯入揮棒感測 (xlsx/csv)</button>
           <button type="button" class="btn btn-primary" onclick="triggerAthCsvImport('1軍')"><i data-lucide="file-up"></i> 匯入一軍 CSV</button>
           <button type="button" class="btn btn-tier2" onclick="triggerAthCsvImport('2軍')"><i data-lucide="file-up"></i> 匯入二軍 CSV</button>
           <input type="file" id="athCsvInput" accept=".csv" class="hidden" onchange="importAthCSV(event)">
@@ -1272,6 +1274,30 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
         </div>
       </div>
       <div id="athTrendPlot" style="width:100%;height:330px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+    </div>
+
+    <div id="swingMetricsPanel" class="panel hidden" style="margin-bottom:16px;">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title"><i data-lucide="activity"></i> 揮棒感測器指標（Bat Speed / OPE / TTC / Power）</h2>
+          <p class="panel-note">自動對齊球員繁簡別名、隔離教練測試列（如李教練），並依 Blast Motion / 運動科學基準標示（OPE 目標 ≥70%、TTC 參考 0.13–0.17s）。</p>
+        </div>
+        <div class="filter-group">
+          <span id="swingMetricsBadge" class="badge mint">0 人</span>
+          <button type="button" class="btn btn-sm btn-danger" onclick="clearSwingMetricsData()">清空感測表</button>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="max-height:360px;overflow-y:auto;">
+        <table class="data-tbl mono">
+          <thead>
+            <tr>
+              <th>層級</th><th>球員</th><th>Bat Speed</th><th>Peak Hand</th><th>TTC (s)</th>
+              <th>OPE (%)</th><th>Power (kW)</th><th>技術診斷</th>
+            </tr>
+          </thead>
+          <tbody id="swingMetricsTbody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="panel">
@@ -1785,16 +1811,31 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
         <p class="page-sub">整合投擲手肩外旋（ER）、肩內旋（IR）、總活動度（TROM）與體重體脂追蹤。協助教練區分「受限待開展」與「過鬆需穩定」選手，並預留非投擲手對比欄位供傷病防護篩檢。</p>
       </div>
       <div class="action-bar">
-        <button type="button" class="btn btn-primary" onclick="triggerMobilityXlsxImport()"><i data-lucide="file-spreadsheet"></i> 匯入活動度/體組 (.xlsx)</button>
-        <input type="file" id="mobXlsxInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importMobilityXlsx(event)">
-        <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => openRomModal())"><i data-lucide="plus"></i> 手動登錄活動度</button>
-        <button type="button" class="btn" onclick="downloadMobilityTemplateXlsx()"><i data-lucide="file-down"></i> 標準範本 (.xlsx)</button>
-        <button type="button" class="btn" onclick="exportMobilityCSV()"><i data-lucide="download"></i> 匯出 CSV</button>
-        <button type="button" class="btn btn-danger" onclick="clearMobilityLocalData('ALL')"><i data-lucide="trash-2"></i> 清空本頁資料</button>
+        <div class="sub-nav" aria-label="防護子頁面切換">
+          <button id="mobSubRomBtn" type="button" class="active" onclick="setMobSubView('rom')">肩內外旋 × 體組</button>
+          <button id="mobSubSleepBtn" type="button" onclick="setMobSubView('sleep')">睡眠疲勞監控</button>
+        </div>
+        <div id="mobRomActions" class="action-bar">
+          <button type="button" class="btn btn-primary" onclick="triggerMobilityXlsxImport()"><i data-lucide="file-spreadsheet"></i> 匯入活動度/體組</button>
+          <input type="file" id="mobXlsxInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importMobilityXlsx(event)">
+          <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => openRomModal())"><i data-lucide="plus"></i> 手動登錄活動度</button>
+          <button type="button" class="btn" onclick="downloadMobilityTemplateXlsx()"><i data-lucide="file-down"></i> 範本 (.xlsx)</button>
+          <button type="button" class="btn" onclick="exportMobilityCSV()"><i data-lucide="download"></i> 匯出 CSV</button>
+          <button type="button" class="btn btn-danger" onclick="clearMobilityLocalData('ALL')"><i data-lucide="trash-2"></i> 清空本頁</button>
+        </div>
+        <div id="mobSleepActions" class="action-bar hidden">
+          <input type="file" id="sleepXlsxInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importSleepFatigueFile(event)">
+          <button type="button" class="btn btn-primary" onclick="triggerSleepImport('1軍')"><i data-lucide="moon"></i> 匯入一軍睡眠疲勞</button>
+          <button type="button" class="btn btn-tier2" onclick="triggerSleepImport('2軍')"><i data-lucide="moon"></i> 匯入二軍睡眠疲勞</button>
+          <button type="button" class="btn btn-mint" onclick="requireCoachAuth(() => openSleepModal())"><i data-lucide="plus"></i> 手動登錄</button>
+          <button type="button" class="btn" onclick="exportSleepFatigueCSV()"><i data-lucide="download"></i> 匯出 CSV</button>
+          <button type="button" class="btn btn-danger" onclick="clearSleepFatigueData('ALL')"><i data-lucide="trash-2"></i> 清空睡眠</button>
+        </div>
       </div>
     </div>
 
-    <div id="mobDropZone" class="sprint-dropzone" style="border-top:3px solid var(--mint);">
+<div id="mobRomWorkspace">
+        <div id="mobDropZone" class="sprint-dropzone" style="border-top:3px solid var(--mint);">
       <div style="flex:1;min-width:260px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="badge mint">多工作表自動辨識</span>
@@ -1994,6 +2035,122 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
       <div id="mobH2HGrid" class="h2h-grid"></div>
       <div id="mobAdviceGrid" class="promo-grid"></div>
     </div>
+    </div><!-- /#mobRomWorkspace -->
+
+    <div id="mobSleepWorkspace" class="hidden">
+      <div id="sleepDropZone" class="sprint-dropzone" style="border-top:3px solid var(--brand);">
+        <div style="flex:1;min-width:260px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge brand">睡眠 · 晨心 · RPE 疲勞監控</span>
+            <strong style="font-size:14.5px;color:var(--text);">直接拖曳 <code>*睡眠疲劳记录*.xlsx</code> 或 <code>.csv</code> 至此匯入</strong>
+          </div>
+          <div id="sleepImportMeta" style="font-size:12px;color:var(--muted);margin-top:4px;">自動辨識檔名日期（如 <code>12月31日</code> → <code>2026-12-31</code>）、統一睡眠時數（<code>6.40</code> / <code>8:10</code> → 小時）、對齊繁簡姓名別名，並自動隔離空白缺交與高風險紅燈球員。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="triggerSleepImport('1軍')"><i data-lucide="moon"></i> 匯入一軍</button>
+          <button type="button" class="btn btn-sm btn-tier2" onclick="triggerSleepImport('2軍')"><i data-lucide="moon"></i> 匯入二軍</button>
+        </div>
+      </div>
+
+      <div class="filter-strip">
+        <div class="filter-group">
+          <div class="tier-seg" id="sleepTierSeg">
+            <button type="button" data-slp-tier="ALL" class="active all" onclick="setSleepTierView('ALL')">一＋二軍同框</button>
+            <button type="button" data-slp-tier="1軍" onclick="setSleepTierView('1軍')">僅看一軍</button>
+            <button type="button" data-slp-tier="2軍" onclick="setSleepTierView('2軍')">僅看二軍</button>
+          </div>
+          <label class="filter-item">日期
+            <select id="sleepDateFilter" class="field" onchange="renderSleepFatigueDashboard()">
+              <option value="ALL">全部日期</option>
+            </select>
+          </label>
+          <label class="filter-item">狀態篩選
+            <select id="sleepFlagFilter" class="field" onchange="renderSleepFatigueDashboard()">
+              <option value="ALL">全部球員</option>
+              <option value="RED">僅看高疲勞 / 異常紅燈</option>
+              <option value="MISSING">僅看未填報 / 缺漏</option>
+            </select>
+          </label>
+        </div>
+        <span id="sleepCountBadge" class="badge mint">0 人已填報</span>
+      </div>
+
+      <div id="sleepAlertBanner" class="panel panel-tight hidden" style="margin-bottom:16px;border-color:rgba(251,113,133,0.45);background:linear-gradient(90deg, rgba(251,113,133,0.08), var(--surface));"></div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell accent-brand">
+          <div class="kpi-lbl">填報 / 未交人數</div>
+          <div id="slpKpiCount" class="kpi-val">--</div>
+          <div id="slpKpiSub" class="kpi-sub">等待匯入</div>
+        </div>
+        <div class="kpi-cell accent-good">
+          <div class="kpi-lbl">平均睡眠評分</div>
+          <div id="slpKpiScore" class="kpi-val">--</div>
+          <div class="kpi-sub">參考 80+ 恢復佳</div>
+        </div>
+        <div class="kpi-cell accent-mint">
+          <div class="kpi-lbl">平均睡眠時數</div>
+          <div id="slpKpiHours" class="kpi-val">--</div>
+          <div class="kpi-sub">建議 7.5–9.0 hr</div>
+        </div>
+        <div class="kpi-cell accent-warn">
+          <div class="kpi-lbl">平均晨起心率</div>
+          <div id="slpKpiRhr" class="kpi-val">--</div>
+          <div id="slpKpiRhrSub" class="kpi-sub">≥75 bpm 留意自主神經</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-lbl">平均疲勞自評 (RPE)</div>
+          <div id="slpKpiRpe" class="kpi-val">--</div>
+          <div class="kpi-sub">1–10 分 · ≥8 偏高</div>
+        </div>
+        <div class="kpi-cell accent-brand">
+          <div class="kpi-lbl">紅燈優先關注</div>
+          <div id="slpKpiRed" class="kpi-val">--</div>
+          <div class="kpi-sub">需溝通減量或複測</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title"><i data-lucide="heart-pulse"></i> 晨起心率 × 疲勞自評 (RPE) 恢復散佈圖</h3>
+              <p class="panel-note">右上角（高心率＋高疲勞）為優先減量或與防護師溝通對象。</p>
+            </div>
+          </div>
+          <div id="sleepQuadPlot" style="width:100%;height:360px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3 class="panel-title"><i data-lucide="moon"></i> 全隊睡眠評分與時數排行</h3>
+              <p class="panel-note">橘柱＝一軍、藍柱＝二軍，虛線為 80 分恢復參考線。</p>
+            </div>
+          </div>
+          <div id="sleepBarPlot" style="width:100%;height:360px;border-radius:8px;border:1px solid var(--border);background:var(--chart-bg);"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 class="panel-title"><i data-lucide="clipboard-list"></i> 睡眠疲勞明細與恢復建議</h3>
+            <p class="panel-note">點擊球員姓名檢視個人簡報；右側可編輯或刪除單筆紀錄。</p>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:480px;overflow-y:auto;">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>日期</th><th>層級</th><th>球員</th><th>睡眠評分</th><th>睡眠時數</th>
+                <th>晨起心率</th><th>疲勞自評</th><th>恢復燈號</th><th>教練/防護建議</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="sleepFatigueTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /#mobSleepWorkspace -->
   </section>
 
   <!-- TAB 4: SWING LAB -->
@@ -2614,6 +2771,62 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
   </div>
 </div>
 
+<!-- MODAL 7: SLEEP & FATIGUE ENTRY -->
+<div id="sleepModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="sleepModalTitle"><i data-lucide="moon" style="color:var(--brand-hi);width:17px;height:17px;"></i> 登錄睡眠與疲勞紀錄</h3>
+      <button type="button" class="btn btn-sm" onclick="closeSleepModal()">✕</button>
+    </div>
+    <form onsubmit="saveSleepRecord(event)">
+      <div class="modal-body">
+        <input type="hidden" id="sleepEditId">
+        <div class="form-grid-3">
+          <div>
+            <label class="f-lbl">球員姓名 *</label>
+            <input type="text" id="sleepNameInput" list="teamPlayerDatalist" required class="field f-input" placeholder="輸入球員姓名">
+          </div>
+          <div>
+            <label class="f-lbl">所屬層級 *</label>
+            <select id="sleepTierInput" class="field f-input">
+              <option value="1軍">一軍</option>
+              <option value="2軍">二軍</option>
+            </select>
+          </div>
+          <div>
+            <label class="f-lbl">日期 *</label>
+            <input type="date" id="sleepDateInput" required class="field f-input">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="f-lbl">睡眠評分 (0–100)</label>
+            <input type="number" step="0.5" id="sleepScoreInput" class="field f-input mono" placeholder="85">
+          </div>
+          <div>
+            <label class="f-lbl">睡眠時數 (hr，如 7.5 或 7.30)</label>
+            <input type="text" id="sleepHoursInput" class="field f-input mono" placeholder="7.5">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="f-lbl">晨起心率 (bpm)</label>
+            <input type="number" step="1" id="sleepRhrInput" class="field f-input mono" placeholder="58">
+          </div>
+          <div>
+            <label class="f-lbl">疲勞自評 RPE (1–10)</label>
+            <input type="number" step="0.5" id="sleepRpeInput" class="field f-input mono" placeholder="7">
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" onclick="closeSleepModal()">取消</button>
+        <button type="submit" class="btn btn-sm btn-primary">儲存紀錄</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="appToast" class="toast hide"></div>
 
 <!-- ===== LOCAL ISOLATED SANDBOX MODE (FIREBASE DISABLED TO PROTECT PRODUCTION DATA) ===== -->
@@ -2649,6 +2862,8 @@ window.bodyCompRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'bodycomp_r
 window.mobilityMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'mobility_meta') || 'null');
 window.vbtRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_records') || '[]');
 window.vbtMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_meta') || 'null');
+window.sleepFatigueRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'sleep_fatigue_records') || '[]');
+window.swingMetricsRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'swing_metrics_records') || '[]');
 
 window.appState = {
   activeTab: localStorage.getItem(LS_PREFIX + 'tab') || 'sprint',
@@ -2874,7 +3089,9 @@ function persistCloud(key, value) {
     bodyCompRecords: 'bodycomp_records',
     mobilityMeta: 'mobility_meta',
     vbtRecords: 'vbt_records',
-    vbtMeta: 'vbt_meta'
+    vbtMeta: 'vbt_meta',
+    sleepFatigueRecords: 'sleep_fatigue_records',
+    swingMetricsRecords: 'swing_metrics_records'
   };
   if (keyMap[key]) {
     try { localStorage.setItem(LS_PREFIX + keyMap[key], JSON.stringify(value)); }
@@ -2884,10 +3101,11 @@ function persistCloud(key, value) {
 
 function clearAllLocalSandboxData() {
   if (!confirm('確定要清空本機隔離測試空間的所有資料嗎？\n（僅影響此測試檔，絕不影響正式版與 Firebase 雲端）')) return;
-  ['pitch_records','pitch_athletes','team_players','ath_records','swing_summaries','sprint_records','multi_meta','rom_records','bodycomp_records','mobility_meta','vbt_records','vbt_meta'].forEach(k => localStorage.removeItem(LS_PREFIX + k));
+  ['pitch_records','pitch_athletes','team_players','ath_records','swing_summaries','sprint_records','multi_meta','rom_records','bodycomp_records','mobility_meta','vbt_records','vbt_meta','sleep_fatigue_records','swing_metrics_records'].forEach(k => localStorage.removeItem(LS_PREFIX + k));
   window.records = []; window.athletes = {}; window.teamPlayers = {}; window.athRecords = []; window.swingSummaries = {}; window.sprintRecords = []; window.multiSheetMeta = null;
   window.romRecords = []; window.bodyCompRecords = []; window.mobilityMeta = null;
   window.vbtRecords = []; window.vbtMeta = null;
+  window.sleepFatigueRecords = []; window.swingMetricsRecords = [];
   refreshCurrentTab();
   showToast('已清空本機測試空間');
 }
@@ -2926,6 +3144,8 @@ function getAllUnifiedPlayers() {
   (window.sprintRecords || []).forEach(r => { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); });
   (window.romRecords || []).forEach(r => { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); });
   (window.vbtRecords || []).forEach(r => { if (r && !r.isTest) { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); } });
+  (window.sleepFatigueRecords || []).forEach(r => { if (r && r.name && !r.isStaff) { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); } });
+  (window.swingMetricsRecords || []).forEach(r => { if (r && r.name && !r.isStaff) { const obj = ensure(r.name); if (obj && r.tier) obj.tier = normalizeTier(r.tier); } });
   (window.bodyCompRecords || []).forEach(r => {
     const obj = ensure(r.name);
     if (!obj) return;
@@ -3187,10 +3407,11 @@ function ingestParsedRows(rows) {
     const rawPitchType = getCol(row, ['Pitch Type', 'PitchType', 'TaggedPitchType', 'Type']);
     const pitchType = (rawPitchType ? String(rawPitchType).trim().toUpperCase() : 'OTHER');
 
-    let fName = getCol(row, ['Pitcher First Name', 'First Name']) || '';
-    let lName = getCol(row, ['Pitcher Last Name', 'Last Name']) || '';
-    let name = (lName + fName).trim();
+    let fName = String(getCol(row, ['Pitcher First Name', 'First Name']) || '').trim();
+    let lName = String(getCol(row, ['Pitcher Last Name', 'Last Name']) || '').trim();
+    let name = (fName && lName) ? normalizePlayerName(`${fName} ${lName}`) : (fName || lName);
     if (!name) name = String(getCol(row, ['Pitcher Name', 'Player Name', 'Player']) || '未命名投手').trim();
+    name = normalizePlayerName(name);
 
     const rawDateTime = String(getCol(row, ['Pitch Created At', 'Date', 'Time']) || '');
     let dateStr = rawDateTime.split(' ')[0] || new Date().toISOString().split('T')[0];
@@ -4598,7 +4819,7 @@ function importAthCSV(e) {
     complete: (res) => {
       let count = 0;
       (res.data || []).forEach((row, i) => {
-        const name = cleanPlayerName(getCol(row, ['姓名', '球員', 'Name', 'Player', 'PlayerName']));
+        const name = normalizePlayerName(getCol(row, ['姓名', '球員', 'Name', 'Player', 'PlayerName']));
         const cmj = parseFloat(getCol(row, ['CMJ', 'CMJ(cm)', 'CMJ_cm']));
         const sj = parseFloat(getCol(row, ['SJ', 'SJ(cm)', 'SJ_cm']));
         const aj = parseFloat(getCol(row, ['AJ', 'AJ(cm)', 'AJ_cm']));
@@ -5131,6 +5352,60 @@ function cleanPlayerName(raw) {
   return String(raw ?? '').replace(/[\s\u3000\u00A0]+/g, '').trim();
 }
 
+const PLAYER_NAME_ALIASES = {
+  '孟帆慈': '孟凡慈',
+  '陈佳豪': '陳嘉豪',
+  '陳佳豪': '陳嘉豪',
+  '黄张勳': '黃張鑫',
+  '黄张鑫': '黃張鑫',
+  '黃張勳': '黃張鑫',
+  '刘源畅': '劉源暢',
+  '姜铂睿': '姜鉑睿',
+  '经辉': '經輝',
+  '孟子聪': '孟子聰',
+  '伏文龙': '伏文龍',
+  '魏国栋': '魏國棟',
+  '王涛': '王濤',
+  '李孝炀': '李孝陽',
+  '吕修鑫': '呂修鑫',
+  '梁哲铭': '梁哲銘',
+  '张翔羽': '張翔羽',
+  '梅轩源': '梅軒源',
+  '黄照翔': '黃照翔',
+  '刘维余': '劉維餘',
+  '张子豪': '張子豪',
+  '张玉一': '張玉一'
+};
+
+function normalizePlayerName(raw) {
+  const s = String(raw ?? '').replace(/[\u3000\u00A0]+/g, ' ').trim();
+  if (!s) return '';
+  let out = s.replace(/\s+/g, '');
+  if (s.includes(',')) {
+    const parts = s.split(',').map(p => p.trim()).filter(Boolean);
+    if (parts.length === 2) {
+      const [last, first] = parts;
+      out = (/^[A-Za-z]+$/.test(last) && /^[A-Za-z]+$/.test(first)) ? `${first} ${last}` : `${last}${first}`;
+    }
+  } else {
+    const tokens = s.split(/\s+/).filter(Boolean);
+    if (tokens.length === 2) {
+      const [a, b] = tokens;
+      const isCjk = x => /^[\u4e00-\u9fff·•]+$/.test(x);
+      const isLat = x => /^[A-Za-z]+$/.test(x);
+      if (isCjk(a) && isCjk(b) && a.length === 1 && b.length === 1) out = `${b}${a}`;
+      else if (isCjk(a) && isCjk(b) && a.length >= 2 && b.length === 1) out = `${b}${a}`;
+      else if (isCjk(a) && isCjk(b) && a.length === 1 && b.length >= 2) out = `${a}${b}`;
+      else if (isLat(a) && isLat(b)) out = `${b} ${a}`;
+    }
+  }
+  return PLAYER_NAME_ALIASES[out] || out;
+}
+
+function isCoachOrStaffName(name) {
+  return /教練|教练|領隊|领队|防護|防护|訓練員|训练员|測試|测试/.test(String(name || ''));
+}
+
 function formatExcelDate(val) {
   if (val == null || val === '') return new Date().toISOString().slice(0, 10);
   if (typeof val === 'number' && val > 20000 && val < 80000) {
@@ -5228,7 +5503,7 @@ function parseSprintRows(rows, sourceFile, targetTier) {
   const groups = new Map();
   rows.forEach((row) => {
     const rawName = getCol(row, ['Athlete', 'Name', 'Player', '姓名', '球員']);
-    const name = cleanPlayerName(rawName);
+    const name = normalizePlayerName(rawName);
     if (!name) return;
     const date = formatExcelDate(getCol(row, ['Date', '日期']));
     const time = formatExcelTime(getCol(row, ['Time', '時間']));
@@ -6096,7 +6371,7 @@ function syncParsedJumpsToAthletic() {
     if (!jumpRows.length) return;
     const bucket = new Map();
     jumpRows.forEach(row => {
-      const name = cleanPlayerName(getCol(row, ['Athlete', 'Name', '姓名']));
+      const name = normalizePlayerName(getCol(row, ['Athlete', 'Name', '姓名']));
       const h = finiteOrNull(getCol(row, ['Jump Height (cm)', 'JumpHeight', 'Height']));
       if (!name || h == null) return;
       const date = formatExcelDate(getCol(row, ['Date', '日期']));
@@ -7307,7 +7582,7 @@ function parseVbtRows(rows, sourceFile, targetTier) {
   const rawList = [];
   rows.forEach((row, idx) => {
     const rawName = getCol(row, ['Athlete', 'Name', 'Player', '姓名', '球員']);
-    const name = cleanPlayerName(rawName);
+    const name = normalizePlayerName(rawName);
     if (!name) return;
     const avgVel = finiteOrNull(getCol(row, ['Avg Velocity (m/s)', 'Avg Velocity', 'Mean Velocity', '平均速度']));
     if (avgVel == null) return;
@@ -8060,8 +8335,459 @@ function exportCleanVbtCSV() {
   a.href = url; a.download = `江蘇鉅馬_VBT槓鈴速度分析報表_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
 }
 
+function migrateLocalPlayerNames() {
+  if (typeof normalizePlayerName !== 'function') return;
+  let changed = false;
+  const remapArr = (arr) => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach(r => {
+      if (r && r.name) {
+        const nn = normalizePlayerName(r.name);
+        if (nn && nn !== r.name) { r.name = nn; changed = true; }
+      }
+    });
+  };
+  remapArr(window.records);
+  remapArr(window.athRecords);
+  remapArr(window.sprintRecords);
+  remapArr(window.romRecords);
+  remapArr(window.bodyCompRecords);
+  remapArr(window.vbtRecords);
+  remapArr(window.sleepFatigueRecords);
+  remapArr(window.swingMetricsRecords);
+
+  const remapMap = (obj, isAthlete) => {
+    if (!obj || typeof obj !== 'object') return;
+    const next = {};
+    Object.entries(obj).forEach(([k, v]) => {
+      const nn = normalizePlayerName(k) || k;
+      if (nn !== k) changed = true;
+      if (v && typeof v === 'object' && v.name) v.name = nn;
+      if (!next[nn]) next[nn] = v;
+    });
+    return next;
+  };
+  if (changed) {
+    window.teamPlayers = remapMap(window.teamPlayers, false);
+    window.athletes = remapMap(window.athletes, true);
+    persistCloud('pitchRecords', window.records);
+    persistCloud('pitchAthletes', window.athletes);
+    persistCloud('teamPlayers', window.teamPlayers);
+    persistCloud('athRecords', window.athRecords);
+    persistCloud('sprintRecords', window.sprintRecords);
+    persistCloud('romRecords', window.romRecords);
+    persistCloud('bodyCompRecords', window.bodyCompRecords);
+    persistCloud('vbtRecords', window.vbtRecords);
+    persistCloud('sleepFatigueRecords', window.sleepFatigueRecords);
+    persistCloud('swingMetricsRecords', window.swingMetricsRecords);
+  }
+}
+
+/* ===== MODULE 3.9: SLEEP FATIGUE & SWING METRICS IMPORTER ===== */
+window.mobSubView = 'rom';
+
+function setMobSubView(sub) {
+  const next = sub === 'sleep' ? 'sleep' : 'rom';
+  window.mobSubView = next;
+  const rWs = document.getElementById('mobRomWorkspace');
+  const sWs = document.getElementById('mobSleepWorkspace');
+  const rAct = document.getElementById('mobRomActions');
+  const sAct = document.getElementById('mobSleepActions');
+  const rBtn = document.getElementById('mobSubRomBtn');
+  const sBtn = document.getElementById('mobSubSleepBtn');
+  if (rWs) rWs.classList.toggle('hidden', next !== 'rom');
+  if (sWs) sWs.classList.toggle('hidden', next !== 'sleep');
+  if (rAct) rAct.classList.toggle('hidden', next !== 'rom');
+  if (sAct) sAct.classList.toggle('hidden', next !== 'sleep');
+  if (rBtn) rBtn.classList.toggle('active', next === 'rom');
+  if (sBtn) sBtn.classList.toggle('active', next === 'sleep');
+  if (next === 'sleep') {
+    renderSleepFatigueDashboard();
+    requestAnimationFrame(() => {
+      ['sleepQuadPlot', 'sleepBarPlot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.data && window.Plotly) Plotly.Plots.resize(el);
+      });
+    });
+  } else {
+    renderMobilityDashboard();
+    requestAnimationFrame(resizeMobilityPlots);
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function setSleepTierView(tier) {
+  window.appState.mobTierView = tier === '1軍' || tier === '2軍' ? tier : 'ALL';
+  document.querySelectorAll('#sleepTierSeg button').forEach(btn => {
+    const t = btn.dataset.slpTier;
+    btn.classList.remove('active', 'all', 't1', 't2');
+    if (t === window.appState.mobTierView) btn.classList.add('active', t === '1軍' ? 't1' : t === '2軍' ? 't2' : 'all');
+  });
+  renderSleepFatigueDashboard();
+}
+
+function triggerSleepImport(tier) {
+  window.appState.mobImportTier = normalizeTier(tier || '1軍');
+  requireCoachAuth(() => document.getElementById('sleepXlsxInput')?.click());
+}
+
+function parseSleepDurationHours(val) {
+  if (val == null || val === '') return null;
+  if (typeof val === 'number' && Number.isFinite(val)) {
+    // Excel decimal time (< 1 means fraction of day)
+    if (val > 0 && val < 1) return Number((val * 24).toFixed(2));
+    const whole = Math.floor(val);
+    const frac = Math.round((val - whole) * 100);
+    if (frac > 0 && frac < 60 && String(val).includes('.')) {
+      return Number((whole + frac / 60).toFixed(2));
+    }
+    return Number(val.toFixed(2));
+  }
+  const s = String(val).trim();
+  const colon = s.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (colon) return Number((parseInt(colon[1], 10) + parseInt(colon[2], 10) / 60).toFixed(2));
+  return finiteOrNull(s);
+}
+
+function inferDateFromFilename(fileName) {
+  const m1 = String(fileName || '').match(/(\d{4})[-_]?(\d{1,2})[-_]?(\d{1,2})/);
+  if (m1) return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
+  const m2 = String(fileName || '').match(/(\d{1,2})月(\d{1,2})日/);
+  if (m2) {
+    const yr = (parseInt(m2[1], 10) === 12) ? '2026' : '2027';
+    return `${yr}-${m2[1].padStart(2, '0')}-${m2[2].padStart(2, '0')}`;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+function classifySleepFatigue(r) {
+  const missing = (r.sleepScore == null && r.sleepHours == null && r.rhr == null && r.rpe == null);
+  if (missing) return { level: 'missing', label: '未填報 / 缺漏', cls: '', advice: '當日無睡眠與疲勞填報，請防護師確認是否請假或漏交。' };
+  const reasons = [];
+  if (r.rhr != null && r.rhr >= 75) reasons.push(`晨心偏高 (${r.rhr} bpm)`);
+  if (r.rpe != null && r.rpe >= 8.5) reasons.push(`自評疲勞極高 (RPE ${r.rpe})`);
+  if (r.sleepHours != null && r.sleepHours < 6.5) reasons.push(`睡眠不足 (${r.sleepHours.toFixed(1)}h)`);
+  if (r.sleepScore != null && r.sleepScore < 75) reasons.push(`睡眠評分偏低 (${r.sleepScore})`);
+  if (reasons.length >= 2 || (r.rhr != null && r.rhr >= 85 && r.rpe != null && r.rpe >= 8)) {
+    return { level: 'red', label: '紅燈 · 優先關注', cls: 'bad', advice: `${reasons.join('、')}；建議與防護師溝通減量、補眠或複測心率。` };
+  }
+  if (reasons.length === 1 || (r.rpe != null && r.rpe >= 8)) {
+    return { level: 'amber', label: '黃燈 · 留意恢復', cls: 'warn', advice: `${reasons.length ? reasons.join('、') : 'RPE 偏高'}；建議控制高強度衝刺／重訓量並加強晚間放鬆。` };
+  }
+  return { level: 'green', label: '綠燈 · 恢復良好', cls: 'good', advice: '睡眠與自主神經狀態穩定，可按原定課表執行。' };
+}
+
+function importSleepFatigueFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const impTier = normalizeTier(window.appState.mobImportTier || '1軍');
+  const inferredDate = inferDateFromFilename(file.name);
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      let rows = [];
+      if (/\.csv$/i.test(file.name)) {
+        const txt = new TextDecoder('utf-8').decode(new Uint8Array(ev.target.result));
+        rows = Papa.parse(txt, { header: true, dynamicTyping: true, skipEmptyLines: true }).data || [];
+      } else {
+        if (typeof XLSX === 'undefined') return showToast('SheetJS 尚未載入');
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      }
+      const byId = new Map((window.sleepFatigueRecords || []).map(r => [r.id, r]));
+      let added = 0, missingCnt = 0;
+      rows.forEach((row, idx) => {
+        const rawName = getCol(row, ['名字', '姓名', '球員', 'Athlete', 'Name']);
+        const name = normalizePlayerName(rawName);
+        if (!name) return;
+        const date = formatExcelDate(getCol(row, ['日期', 'Date'])) || inferredDate;
+        const sleepScore = finiteOrNull(getCol(row, ['睡眠评分', '睡眠評分', 'Sleep Score']));
+        const sleepHours = parseSleepDurationHours(getCol(row, ['睡眠时间', '睡眠時間', 'Sleep Hours']));
+        const rhr = finiteOrNull(getCol(row, ['晨起心率', '靜止心率', 'RHR', 'Resting HR']));
+        const rpe = finiteOrNull(getCol(row, ['疲劳自评', '疲勞自評', 'RPE', 'Fatigue']));
+        const isStaff = isCoachOrStaffName(name);
+        const rec = {
+          id: `slp_${date}_${name}`,
+          name, rawName: String(rawName || '').trim(),
+          tier: getPlayerTier(name, impTier),
+          date: row['日期'] || row['Date'] ? date : inferredDate,
+          sleepScore, sleepHours, rhr, rpe, isStaff,
+          sourceFile: file.name
+        };
+        if (sleepScore == null && sleepHours == null && rhr == null && rpe == null) missingCnt++;
+        byId.set(rec.id, rec);
+        if (!isStaff) {
+          if (!window.teamPlayers[name]) window.teamPlayers[name] = { name, tier: impTier, jersey: '', role: '野手', pos: '', gender: '男', hand: 'R', bats: 'R', height: '', weight: '' };
+          else window.teamPlayers[name].tier = impTier;
+        }
+        added++;
+      });
+      window.sleepFatigueRecords = [...byId.values()];
+      persistCloud('sleepFatigueRecords', window.sleepFatigueRecords);
+      persistCloud('teamPlayers', window.teamPlayers);
+      setMobSubView('sleep');
+      showToast(`已匯入睡眠疲勞 ${added} 人（含未填報 ${missingCnt} 人），已自動對齊姓名別名`);
+    } catch (err) {
+      showToast('匯入睡眠疲勞失敗：' + (err?.message || err));
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = '';
+}
+
+function renderSleepFatigueDashboard() {
+  const tierView = window.appState.mobTierView || 'ALL';
+  const dateF = document.getElementById('sleepDateFilter');
+  const flagF = document.getElementById('sleepFlagFilter')?.value || 'ALL';
+  const all = (window.sleepFatigueRecords || []).filter(r => !r.isStaff).map(r => ({ ...r, tier: getPlayerTier(r.name, r.tier) }));
+
+  const dates = [...new Set(all.map(r => r.date).filter(Boolean))].sort().reverse();
+  if (dateF) {
+    const prev = dateF.value;
+    dateF.innerHTML = `<option value="ALL">全部日期 (${dates.length} 天)</option>` + dates.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
+    if (dates.includes(prev)) dateF.value = prev;
+  }
+  const activeDate = dateF ? dateF.value : 'ALL';
+
+  const scoped = all.filter(r => (tierView === 'ALL' || r.tier === tierView) && (activeDate === 'ALL' || r.date === activeDate));
+  const enriched = scoped.map(r => ({ ...r, diag: classifySleepFatigue(r) }));
+  const valid = enriched.filter(r => r.diag.level !== 'missing');
+  const missing = enriched.filter(r => r.diag.level === 'missing');
+  const reds = enriched.filter(r => r.diag.level === 'red');
+  const avg = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+
+  const badge = document.getElementById('sleepCountBadge');
+  if (badge) badge.textContent = `${valid.length} 人已填報 · ${missing.length} 人未交`;
+  document.getElementById('slpKpiCount').textContent = `${valid.length} / ${missing.length}`;
+  document.getElementById('slpKpiSub').textContent = activeDate === 'ALL' ? '全部日期' : activeDate;
+  const mSc = avg(valid.map(r => r.sleepScore).filter(Number.isFinite));
+  const mHr = avg(valid.map(r => r.sleepHours).filter(Number.isFinite));
+  const mRhr = avg(valid.map(r => r.rhr).filter(Number.isFinite));
+  const mRpe = avg(valid.map(r => r.rpe).filter(Number.isFinite));
+  document.getElementById('slpKpiScore').textContent = mSc != null ? mSc.toFixed(1) : '--';
+  document.getElementById('slpKpiHours').textContent = mHr != null ? mHr.toFixed(2) + 'h' : '--';
+  document.getElementById('slpKpiRhr').textContent = mRhr != null ? Math.round(mRhr) + '' : '--';
+  document.getElementById('slpKpiRpe').textContent = mRpe != null ? mRpe.toFixed(1) : '--';
+  document.getElementById('slpKpiRed').textContent = `${reds.length} 人`;
+
+  const banner = document.getElementById('sleepAlertBanner');
+  if (banner) {
+    const pills = [
+      ...reds.map(r => `<span class="badge bad">紅燈：${escHtml(r.name)} (心率${r.rhr ?? '--'}/RPE${r.rpe ?? '--'})</span>`),
+      ...missing.map(r => `<span class="badge">未填報：${escHtml(r.name)}</span>`)
+    ];
+    if (pills.length) {
+      banner.classList.remove('hidden');
+      banner.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><strong style="font-size:13px;color:var(--bad);">⚠️ 防護提醒：</strong>${pills.join('')}</div>`;
+    } else banner.classList.add('hidden');
+  }
+
+  const tc = themeColors();
+  const qPts = valid.filter(r => r.rhr != null && r.rpe != null);
+  Plotly.react('sleepQuadPlot', qPts.length ? [{
+    type: 'scatter', mode: 'markers+text',
+    x: qPts.map(r => r.rhr), y: qPts.map(r => r.rpe),
+    text: qPts.map(r => r.name), textposition: 'top center', textfont: { color: tc.text, size: 10.5 },
+    marker: { size: 12, color: qPts.map(r => r.diag.level === 'red' ? tc.bad : (r.diag.level === 'amber' ? tc.warn : tc.good)), line: { color: tc.bg, width: 1.5 } }
+  }] : [], {
+    paper_bgcolor: tc.bg, plot_bgcolor: tc.bg, font: { color: tc.muted, size: 11 },
+    margin: { t: 24, r: 20, l: 48, b: 44 },
+    xaxis: { title: '晨起心率 (bpm)', gridcolor: tc.grid },
+    yaxis: { title: '疲勞自評 RPE (1–10)', range: [1, 10.5], gridcolor: tc.grid },
+    shapes: [
+      { type: 'line', x0: 75, x1: 75, y0: 1, y1: 10.5, line: { color: tc.warn, dash: 'dot' } },
+      { type: 'line', x0: 35, x1: 105, y0: 8, y1: 8, line: { color: tc.bad, dash: 'dash' } }
+    ]
+  }, { responsive: true, displayModeBar: false });
+
+  const bPts = valid.filter(r => r.sleepScore != null).slice().sort((a, b) => a.sleepScore - b.sleepScore);
+  Plotly.react('sleepBarPlot', bPts.length ? [{
+    type: 'bar', orientation: 'h',
+    y: bPts.map(r => r.name), x: bPts.map(r => r.sleepScore),
+    text: bPts.map(r => `${r.sleepScore}分 (${r.sleepHours != null ? r.sleepHours.toFixed(1) + 'h' : '--'})`),
+    textposition: 'outside', textfont: { color: tc.text, size: 10 },
+    marker: { color: bPts.map(r => r.tier === '2軍' ? '#38BDF8' : '#EE601C') }
+  }] : [], {
+    paper_bgcolor: tc.bg, plot_bgcolor: tc.bg, font: { color: tc.muted, size: 10.5 },
+    margin: { t: 20, r: 78, l: 72, b: 36 },
+    xaxis: { range: [50, 108], gridcolor: tc.grid, title: '睡眠評分' },
+    yaxis: { automargin: true },
+    shapes: [{ type: 'line', x0: 80, x1: 80, y0: -0.5, y1: bPts.length - 0.5, line: { color: tc.good, dash: 'dash' } }]
+  }, { responsive: true, displayModeBar: false });
+
+  const rows = enriched.filter(r => {
+    if (flagF === 'RED') return r.diag.level === 'red' || r.diag.level === 'amber';
+    if (flagF === 'MISSING') return r.diag.level === 'missing';
+    return true;
+  }).sort((a, b) => (a.diag.level === 'red' ? -1 : 1) - (b.diag.level === 'red' ? -1 : 1) || a.name.localeCompare(b.name, 'zh-Hant'));
+
+  const tbody = document.getElementById('sleepFatigueTbody');
+  if (!tbody) return;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--muted);">尚無睡眠疲勞紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `<tr>
+    <td class="mono">${escHtml(r.date)}</td>
+    <td>${tierBadgeHtml(r.tier)}</td>
+    <td style="font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
+    <td class="mono">${r.sleepScore != null ? r.sleepScore : '--'}</td>
+    <td class="mono">${r.sleepHours != null ? r.sleepHours.toFixed(2) + ' h' : '--'}</td>
+    <td class="mono" style="color:${r.rhr >= 75 ? 'var(--bad)' : 'inherit'};">${r.rhr != null ? r.rhr + ' bpm' : '--'}</td>
+    <td class="mono" style="color:${r.rpe >= 8 ? 'var(--warn)' : 'inherit'};">${r.rpe != null ? r.rpe : '--'}</td>
+    <td>${r.diag.cls ? `<span class="badge ${r.diag.cls}">${escHtml(r.diag.label)}</span>` : '<span class="badge">未填報</span>'}</td>
+    <td style="white-space:normal;min-width:220px;font-size:12px;color:var(--text-2);">${escHtml(r.diag.advice)}</td>
+    <td>
+      <button type="button" class="btn btn-sm" onclick="requireCoachAuth(() => openSleepModal('${escHtml(r.id)}'))">編輯</button>
+      <button type="button" class="btn btn-sm btn-danger" onclick="requireCoachAuth(() => deleteSleepRecord('${escHtml(r.id)}'))">刪除</button>
+    </td>
+  </tr>`).join('');
+}
+
+function openSleepModal(editId) {
+  const rec = editId ? (window.sleepFatigueRecords || []).find(r => r.id === editId) : null;
+  document.getElementById('sleepEditId').value = rec ? rec.id : '';
+  document.getElementById('sleepNameInput').value = rec ? rec.name : '';
+  document.getElementById('sleepTierInput').value = rec ? getPlayerTier(rec.name, rec.tier) : '1軍';
+  document.getElementById('sleepDateInput').value = rec ? rec.date : '2026-12-31';
+  document.getElementById('sleepScoreInput').value = rec && rec.sleepScore != null ? rec.sleepScore : '';
+  document.getElementById('sleepHoursInput').value = rec && rec.sleepHours != null ? rec.sleepHours : '';
+  document.getElementById('sleepRhrInput').value = rec && rec.rhr != null ? rec.rhr : '';
+  document.getElementById('sleepRpeInput').value = rec && rec.rpe != null ? rec.rpe : '';
+  document.getElementById('sleepModal').classList.remove('hidden');
+}
+function closeSleepModal() { document.getElementById('sleepModal').classList.add('hidden'); }
+function saveSleepRecord(e) {
+  e.preventDefault();
+  const name = normalizePlayerName(document.getElementById('sleepNameInput').value);
+  const tier = normalizeTier(document.getElementById('sleepTierInput').value);
+  const date = document.getElementById('sleepDateInput').value;
+  const id = document.getElementById('sleepEditId').value || `slp_${date}_${name}`;
+  const rec = {
+    id, name, rawName: name, tier, date, isStaff: isCoachOrStaffName(name),
+    sleepScore: finiteOrNull(document.getElementById('sleepScoreInput').value),
+    sleepHours: parseSleepDurationHours(document.getElementById('sleepHoursInput').value),
+    rhr: finiteOrNull(document.getElementById('sleepRhrInput').value),
+    rpe: finiteOrNull(document.getElementById('sleepRpeInput').value)
+  };
+  const arr = window.sleepFatigueRecords || [];
+  const idx = arr.findIndex(x => x.id === id);
+  if (idx >= 0) arr[idx] = rec; else arr.push(rec);
+  window.sleepFatigueRecords = arr;
+  persistCloud('sleepFatigueRecords', window.sleepFatigueRecords);
+  closeSleepModal();
+  renderSleepFatigueDashboard();
+  showToast('已儲存睡眠疲勞紀錄');
+}
+function deleteSleepRecord(id) {
+  window.sleepFatigueRecords = (window.sleepFatigueRecords || []).filter(r => r.id !== id);
+  persistCloud('sleepFatigueRecords', window.sleepFatigueRecords);
+  renderSleepFatigueDashboard();
+}
+function clearSleepFatigueData(scope = 'ALL') {
+  if (!confirm('確定要清空睡眠疲勞紀錄嗎？')) return;
+  if (scope === 'ALL') window.sleepFatigueRecords = [];
+  else window.sleepFatigueRecords = (window.sleepFatigueRecords || []).filter(r => getPlayerTier(r.name, r.tier) !== scope);
+  persistCloud('sleepFatigueRecords', window.sleepFatigueRecords);
+  renderSleepFatigueDashboard();
+}
+function exportSleepFatigueCSV() {
+  const rows = (window.sleepFatigueRecords || []).filter(r => !r.isStaff);
+  if (!rows.length) return showToast('目前無睡眠疲勞資料可匯出');
+  const csv = Papa.unparse(rows.map(r => ({
+    日期: r.date, 層級: tierLabel(getPlayerTier(r.name, r.tier)), 球員: r.name,
+    睡眠評分: r.sleepScore ?? '', 睡眠時數_hr: r.sleepHours ?? '', 晨起心率: r.rhr ?? '', 疲勞自評_RPE: r.rpe ?? ''
+  })));
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = `江蘇鉅馬_睡眠疲勞紀錄_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+}
+
+function importSwingMetricsFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      let rows = [];
+      if (/\.csv$/i.test(file.name)) {
+        const txt = new TextDecoder('utf-8').decode(new Uint8Array(ev.target.result));
+        rows = Papa.parse(txt, { header: true, dynamicTyping: true, skipEmptyLines: true }).data || [];
+      } else {
+        if (typeof XLSX === 'undefined') return showToast('SheetJS 尚未載入');
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      }
+      const byName = new Map((window.swingMetricsRecords || []).map(r => [r.name, r]));
+      let count = 0;
+      rows.forEach(row => {
+        const rawName = getCol(row, ['姓名', '名字', '球員', 'Name']);
+        const name = normalizePlayerName(rawName);
+        const batSpeed = finiteOrNull(getCol(row, ['Bat speed', 'BatSpeed', '揮棒速度']));
+        if (!name || batSpeed == null) return;
+        const isStaff = isCoachOrStaffName(name);
+        const rec = {
+          name, rawName: String(rawName || '').trim(),
+          tier: getPlayerTier(name, '1軍'),
+          batSpeed,
+          peakHandSpeed: finiteOrNull(getCol(row, ['Peak hand speed', 'HandSpeed'])),
+          ttc: finiteOrNull(getCol(row, ['Time to contact', 'TTC'])),
+          ope: finiteOrNull(getCol(row, ['OPE', 'OnPlaneEfficiency'])),
+          power: finiteOrNull(getCol(row, ['Power', 'SwingPower'])),
+          isStaff
+        };
+        byName.set(name, rec);
+        count++;
+      });
+      window.swingMetricsRecords = [...byName.values()];
+      persistCloud('swingMetricsRecords', window.swingMetricsRecords);
+      renderSwingMetricsPanel();
+      showToast(`已匯入 ${count} 筆揮棒感測指標（已自動隔離教練列與統一姓名）`);
+    } catch (err) {
+      showToast('匯入揮棒感測失敗：' + (err?.message || err));
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  e.target.value = '';
+}
+
+function renderSwingMetricsPanel() {
+  const panel = document.getElementById('swingMetricsPanel');
+  const tbody = document.getElementById('swingMetricsTbody');
+  const badge = document.getElementById('swingMetricsBadge');
+  if (!panel || !tbody) return;
+  const rows = (window.swingMetricsRecords || []).filter(r => !r.isStaff);
+  if (!rows.length) { panel.classList.add('hidden'); return; }
+  panel.classList.remove('hidden');
+  if (badge) badge.textContent = `${rows.length} 位球員`;
+  tbody.innerHTML = rows.sort((a, b) => (b.batSpeed || 0) - (a.batSpeed || 0)).map(r => {
+    const tips = [];
+    if (r.ope != null && r.ope < 65) tips.push('OPE偏低·練揮棒軌跡');
+    if (r.ttc != null && r.ttc > 0.165) tips.push('出棒略慢·練啟動');
+    if (r.power != null && r.power < 3.6) tips.push('功率待升·強化力量');
+    const diag = tips.length ? `<span class="badge warn">${escHtml(tips.join(' / '))}</span>` : '<span class="badge good">機制均衡</span>';
+    return `<tr>
+      <td>${tierBadgeHtml(getPlayerTier(r.name, r.tier))}</td>
+      <td style="font-family:var(--font-sans);font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
+      <td style="color:var(--brand-hi);font-weight:700;">${r.batSpeed.toFixed(1)}</td>
+      <td>${r.peakHandSpeed != null ? r.peakHandSpeed.toFixed(1) : '--'}</td>
+      <td>${r.ttc != null ? r.ttc.toFixed(2) : '--'}</td>
+      <td style="color:${r.ope >= 70 ? 'var(--good)' : 'var(--text-2)'};">${r.ope != null ? r.ope.toFixed(0) + '%' : '--'}</td>
+      <td>${r.power != null ? r.power.toFixed(2) : '--'}</td>
+      <td>${diag}</td>
+    </tr>`;
+  }).join('');
+}
+
+const origRenderAthDash = renderAthleticDashboard;
+renderAthleticDashboard = function() {
+  origRenderAthDash();
+  renderSwingMetricsPanel();
+};
 /* ===== APP BOOTSTRAP ===== */
 document.addEventListener('DOMContentLoaded', () => {
+  migrateLocalPlayerNames();
   applyTheme(window.appState.theme);
   applySpeedUnitUI();
   updateCoachLockUI();
