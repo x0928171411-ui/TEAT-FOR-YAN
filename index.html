@@ -1292,7 +1292,7 @@ html[data-theme="light"] .h2h-card .h-t2 { color: #0284C7; }
           <thead>
             <tr>
               <th>層級</th><th>球員</th><th>Bat Speed</th><th>Peak Hand</th><th>TTC (s)</th>
-              <th>OPE (%)</th><th>Power (kW)</th><th>技術診斷</th>
+              <th>OPE (%)</th><th>Power (kW)</th><th>攻擊角 (°)</th><th>層級篩選</th><th>技術診斷</th>
             </tr>
           </thead>
           <tbody id="swingMetricsTbody"></tbody>
@@ -2863,7 +2863,10 @@ window.mobilityMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'mobility_meta
 window.vbtRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_records') || '[]');
 window.vbtMeta = JSON.parse(localStorage.getItem(LS_PREFIX + 'vbt_meta') || 'null');
 window.sleepFatigueRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'sleep_fatigue_records') || '[]');
-window.swingMetricsRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'swing_metrics_records') || '[]');
+window.swingMetricsRecords = JSON.parse(localStorage.getItem(LS_PREFIX + 'swing_metrics_records') || 'null');
+if (!Array.isArray(window.swingMetricsRecords) || !window.swingMetricsRecords.length) {
+  window.swingMetricsRecords = [{"name": "汪正博", "rawName": "汪正博", "tier": "2軍", "batSpeed": 66.7, "peakHandSpeed": 20.2, "ttc": 0.17, "ope": 72.4, "power": 3.4, "attackAngle": 16.0, "isStaff": false}, {"name": "王子軒", "rawName": "王子轩", "tier": "2軍", "batSpeed": 72.9, "peakHandSpeed": 22.0, "ttc": 0.146, "ope": 67.6, "power": 4.7, "attackAngle": 15.0, "isStaff": false}, {"name": "劉涵俊", "rawName": "刘涵俊", "tier": "2軍", "batSpeed": 65.8, "peakHandSpeed": 17.8, "ttc": 0.172, "ope": 62.2, "power": 3.4, "attackAngle": 11.0, "isStaff": false}, {"name": "向蘇涵", "rawName": "向苏涵", "tier": "2軍", "batSpeed": 63.1, "peakHandSpeed": 18.1, "ttc": 0.168, "ope": 64.0, "power": 3.1, "attackAngle": 12.0, "isStaff": false}, {"name": "劉禹萱", "rawName": "刘禹萱", "tier": "2軍", "batSpeed": 69.5, "peakHandSpeed": 18.2, "ttc": 0.156, "ope": 65.2, "power": 4.1, "attackAngle": 12.0, "isStaff": false}, {"name": "晏奔騰", "rawName": "晏奔腾", "tier": "2軍", "batSpeed": 69.8, "peakHandSpeed": 19.4, "ttc": 0.146, "ope": 53.2, "power": 4.4, "attackAngle": 16.0, "isStaff": false}, {"name": "史田宇", "rawName": "史田宇", "tier": "2軍", "batSpeed": 68.3, "peakHandSpeed": 19.9, "ttc": 0.16, "ope": 68.6, "power": 3.9, "attackAngle": 12.0, "isStaff": false}, {"name": "王凱", "rawName": "王凯", "tier": "2軍", "batSpeed": 63.7, "peakHandSpeed": 19.7, "ttc": 0.164, "ope": 52.6, "power": 3.3, "attackAngle": 17.0, "isStaff": false}, {"name": "閆宇博", "rawName": "闫宇博", "tier": "2軍", "batSpeed": 68.5, "peakHandSpeed": 20.4, "ttc": 0.157, "ope": 49.8, "power": 3.9, "attackAngle": 20.0, "isStaff": false}, {"name": "夏翀宇", "rawName": "夏翀宇", "tier": "2軍", "batSpeed": 71.8, "peakHandSpeed": 18.8, "ttc": 0.158, "ope": 57.6, "power": 4.3, "attackAngle": 13.0, "isStaff": false}, {"name": "丁子陽", "rawName": "丁子阳", "tier": "2軍", "batSpeed": 66.8, "peakHandSpeed": 20.9, "ttc": 0.166, "ope": 61.2, "power": 3.6, "attackAngle": 14.0, "isStaff": false}, {"name": "程旭", "rawName": "程旭", "tier": "2軍", "batSpeed": 64.3, "peakHandSpeed": 17.8, "ttc": 0.164, "ope": 45.0, "power": 3.3, "attackAngle": 13.0, "isStaff": false}];
+}
 
 window.appState = {
   activeTab: localStorage.getItem(LS_PREFIX + 'tab') || 'sprint',
@@ -5374,7 +5377,10 @@ const PLAYER_NAME_ALIASES = {
   '黄照翔': '黃照翔',
   '刘维余': '劉維餘',
   '张子豪': '張子豪',
-  '张玉一': '張玉一'
+  '张玉一': '張玉一',
+  '王子轩': '王子軒', '刘涵俊': '劉涵俊', '向苏涵': '向蘇涵',
+  '刘禹萱': '劉禹萱', '晏奔腾': '晏奔騰', '王凯': '王凱',
+  '闫宇博': '閆宇博', '丁子阳': '丁子陽'
 };
 
 function normalizePlayerName(raw) {
@@ -8735,6 +8741,7 @@ function importSwingMetricsFile(e) {
           ttc: finiteOrNull(getCol(row, ['Time to contact', 'TTC'])),
           ope: finiteOrNull(getCol(row, ['OPE', 'OnPlaneEfficiency'])),
           power: finiteOrNull(getCol(row, ['Power', 'SwingPower'])),
+          attackAngle: finiteOrNull(getCol(row, ['攻擊角', 'AttackAngle', 'Attack Angle'])),
           isStaff
         };
         byName.set(name, rec);
@@ -8757,24 +8764,31 @@ function renderSwingMetricsPanel() {
   const tbody = document.getElementById('swingMetricsTbody');
   const badge = document.getElementById('swingMetricsBadge');
   if (!panel || !tbody) return;
-  const rows = (window.swingMetricsRecords || []).filter(r => !r.isStaff);
+  const tierView = window.appState.athTierView || 'ALL';
+  const rows = (window.swingMetricsRecords || []).filter(r => !r.isStaff && (tierView === 'ALL' || getPlayerTier(r.name, r.tier) === tierView));
   if (!rows.length) { panel.classList.add('hidden'); return; }
   panel.classList.remove('hidden');
-  if (badge) badge.textContent = `${rows.length} 位球員`;
+  const t1c = rows.filter(r => getPlayerTier(r.name, r.tier) === '1軍').length;
+  const t2c = rows.filter(r => getPlayerTier(r.name, r.tier) === '2軍').length;
+  if (badge) badge.textContent = `${rows.length} 位球員（一軍 ${t1c} · 二軍 ${t2c}）`;
   tbody.innerHTML = rows.sort((a, b) => (b.batSpeed || 0) - (a.batSpeed || 0)).map(r => {
+    const t = getPlayerTier(r.name, r.tier);
     const tips = [];
-    if (r.ope != null && r.ope < 65) tips.push('OPE偏低·練揮棒軌跡');
+    if (r.ope != null && r.ope < 60) tips.push('OPE偏低·練揮棒軌跡');
     if (r.ttc != null && r.ttc > 0.165) tips.push('出棒略慢·練啟動');
     if (r.power != null && r.power < 3.6) tips.push('功率待升·強化力量');
+    if (r.attackAngle != null && r.attackAngle >= 18) tips.push('仰角偏高·防飛球');
     const diag = tips.length ? `<span class="badge warn">${escHtml(tips.join(' / '))}</span>` : '<span class="badge good">機制均衡</span>';
     return `<tr>
-      <td>${tierBadgeHtml(getPlayerTier(r.name, r.tier))}</td>
+      <td>${tierBadgeHtml(t)}</td>
       <td style="font-family:var(--font-sans);font-weight:800;color:var(--text);cursor:pointer;" onclick="jumpToBriefing('${escHtml(r.name)}')">${escHtml(r.name)}</td>
       <td style="color:var(--brand-hi);font-weight:700;">${r.batSpeed.toFixed(1)}</td>
       <td>${r.peakHandSpeed != null ? r.peakHandSpeed.toFixed(1) : '--'}</td>
-      <td>${r.ttc != null ? r.ttc.toFixed(2) : '--'}</td>
-      <td style="color:${r.ope >= 70 ? 'var(--good)' : 'var(--text-2)'};">${r.ope != null ? r.ope.toFixed(0) + '%' : '--'}</td>
-      <td>${r.power != null ? r.power.toFixed(2) : '--'}</td>
+      <td>${r.ttc != null ? r.ttc.toFixed(3) : '--'}</td>
+      <td style="color:${r.ope >= 68 ? 'var(--good)' : 'var(--text-2)'};">${r.ope != null ? r.ope.toFixed(1) + '%' : '--'}</td>
+      <td>${r.power != null ? r.power.toFixed(1) : '--'}</td>
+      <td>${r.attackAngle != null ? r.attackAngle.toFixed(0) + '°' : '--'}</td>
+      <td><button type="button" class="btn btn-sm" onclick="setPlayerTier('${escHtml(r.name)}','${t === '2軍' ? '1軍' : '2軍'}')">${t === '2軍' ? '改一軍' : '改二軍'}</button></td>
       <td>${diag}</td>
     </tr>`;
   }).join('');
